@@ -68,9 +68,9 @@ const sentences = VISION.description.split('. ').map((s, i, arr) => (i < arr.len
 </section>
 
 <script>
-  const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
-  const splitBody = document.querySelector<HTMLElement>('[data-split-body]');
-  const splitRail = splitBody?.querySelector<HTMLElement>('[data-split-rail]');
+  const clamp = (v) => Math.min(Math.max(v, 0), 1);
+  const splitBody = document.querySelector('[data-split-body]');
+  const splitRail = splitBody?.querySelector('[data-split-rail]');
 
   const render = () => {
     if (!splitBody || !splitRail) return;
