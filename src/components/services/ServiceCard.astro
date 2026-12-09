@@ -1,5 +1,4 @@
 ---
-import Card from '@/components/common/Card.astro';
 import Icon from '@/components/common/Icon.astro';
 import type { Service } from '@/data/services';
 
@@ -10,79 +9,48 @@ interface Props {
 
 const { service, index = 1 } = Astro.props;
 
-const eyebrow = `SERVICE ${ String(index).padStart(2, '0') }`;
-const chipClass = 'rounded-full bg-surface-primary px-3 py-1.5 text-xs font-medium text-content-secondary';
-const blockClass = 'mt-6 border-t border-line-secondary pt-6';
-const labelClass = 'text-xs font-bold tracking-wide text-content-brand';
+const number = String(index).padStart(2, '0');
+// 하드웨어는 details 가 비어 있고 제품 목록이 본문 역할을 한다.
+const primary = service.details.length > 0
+  ? { label: '주요 내용', items: service.details }
+  : { label: '주요 제품·기술', items: service.products ?? [] };
+const secondary = service.applications
+  ? { label: '적용 분야', items: service.applications }
+  : service.advantages
+    ? { label: '장점', items: service.advantages }
+    : service.customers
+      ? { label: '고객 유형', items: service.customers }
+      : null;
 ---
 
-<article id={service.id} class="reveal scroll-mt-28">
-  <Card variant="filled" class="h-full hover:shadow-md">
-    <div class="flex items-start gap-4">
-      <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-surface-primary text-content-brand">
-        <Icon name={service.icon} class="size-6" />
+<article id={service.id} class="reveal grid scroll-mt-28 gap-8 border-t border-line-secondary py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:py-16">
+  <div>
+    <div class="flex items-center gap-3">
+      <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-card text-content-brand">
+        <Icon name={service.icon} class="size-5.5" />
       </span>
-      <div>
-        <p class={labelClass}>{eyebrow}</p>
-        <h3 class="mt-1 text-xl leading-snug font-bold text-content-primary">{service.title}</h3>
-      </div>
+      <span class="text-sm font-bold text-content-brand tabular-nums">{number}</span>
     </div>
+    <h3 class="mt-5 text-2xl leading-snug font-bold text-balance text-content-primary lg:text-[1.75rem]">{service.title}</h3>
+    <p class="mt-4 text-base leading-relaxed text-pretty text-content-secondary lg:text-lg">{service.description}</p>
+  </div>
 
-    <p class="mt-5 text-base leading-relaxed text-content-secondary">{service.description}</p>
+  <div class="lg:pt-1">
+    <p class="text-sm font-semibold text-content-tertiary">{primary.label}</p>
+    <ul class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+      {primary.items.map((item) => (
+        <li class="flex items-start gap-2.5 text-base leading-snug text-content-primary">
+          <Icon name="Check" class="mt-0.5 size-4.5 shrink-0 text-content-brand" strokeWidth={2.2} />
+          {item}
+        </li>
+      ))}
+    </ul>
 
-    {service.details.length > 0 && (
-      <div class={blockClass}>
-        <p class={labelClass}>주요 내용</p>
-        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
-          {service.details.map((d) => (
-            <li class="flex items-start gap-2 text-sm text-content-secondary">
-              <span class="mt-2 size-1 shrink-0 rounded-full bg-surface-brand" />
-              {d}
-            </li>
-          ))}
-        </ul>
-      </div>
+    {secondary && (
+      <dl class="mt-8 flex flex-col gap-1.5 rounded-xl bg-surface-subtle px-5 py-4 sm:flex-row sm:gap-5">
+        <dt class="shrink-0 text-sm font-semibold text-content-brand">{secondary.label}</dt>
+        <dd class="text-sm leading-relaxed text-content-secondary">{secondary.items.join(' · ')}</dd>
+      </dl>
     )}
-
-    {service.products && (
-      <div class={blockClass}>
-        <p class={labelClass}>주요 제품·기술</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          {service.products.map((p) => <span class={chipClass}>{p}</span>)}
-        </div>
-      </div>
-    )}
-
-    {service.advantages && (
-      <div class={blockClass}>
-        <p class={labelClass}>장점</p>
-        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
-          {service.advantages.map((a) => (
-            <li class="flex items-start gap-2 text-sm text-content-secondary">
-              <span class="mt-2 size-1 shrink-0 rounded-full bg-surface-brand" />
-              {a}
-            </li>
-          ))}
-        </ul>
-      </div>
-    )}
-
-    {service.applications && (
-      <div class={blockClass}>
-        <p class={labelClass}>적용 분야</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          {service.applications.map((a) => <span class={chipClass}>{a}</span>)}
-        </div>
-      </div>
-    )}
-
-    {service.customers && (
-      <div class={blockClass}>
-        <p class={labelClass}>고객 유형</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          {service.customers.map((c) => <span class={chipClass}>{c}</span>)}
-        </div>
-      </div>
-    )}
-  </Card>
+  </div>
 </article>

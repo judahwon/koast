@@ -6,11 +6,11 @@ import ServiceCard from '@/components/services/ServiceCard.astro';
 import Button from '@/components/common/Button.astro';
 import { SERVICES, SOLUTIONS } from '@/data/services';
 import { SITE } from '@/utils/constants';
-import heroServices from '@/assets/images/services/hero-services.png';
+import heroCareers from '@/assets/images/careers/hero-careers.png';
 ---
 
 <PageLayout title="서비스" description="한국해양기상기술이 제공하는 해양·기상 데이터 통합 솔루션을 소개합니다.">
-  <PageHero image={heroServices} tone="dark" position="center">
+  <PageHero image={heroCareers}>
     관측부터 시각화까지,<br class="hidden sm:inline" /> 목적에 맞는 최적의 솔루션을 제공합니다.
   </PageHero>
 
@@ -18,7 +18,7 @@ import heroServices from '@/assets/images/services/hero-services.png';
     <div class="page-container py-20 lg:py-28">
       <SectionHeading class="reveal" align="left" eyebrow="Service Areas" title={`${ SERVICES.length }개 핵심 서비스 영역`} subtitle="관측·수집 하드웨어부터 수치모델 예측, GIS 시각화, 관제 시스템 구축까지 전 과정을 하나의 팀이 담당합니다." />
 
-      <div class="mt-14 grid items-start gap-6 lg:mt-16 lg:grid-cols-2">
+      <div class="mt-14 border-b border-line-secondary lg:mt-16">
         {SERVICES.map((service, i) => <ServiceCard service={service} index={i + 1} />)}
       </div>
     </div>

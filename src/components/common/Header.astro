@@ -10,7 +10,7 @@ interface Props {
 }
 
 const currentPath = Astro.url.pathname.replace(SITE.base, '').replace(/\/$/, '') || '/';
-const isDarkHeroPage = currentPath === '/' || currentPath === '/services';
+const isDarkHeroPage = currentPath === '/';
 const { darkTop = isDarkHeroPage } = Astro.props;
 ---
 
