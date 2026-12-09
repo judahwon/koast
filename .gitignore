@@ -11,3 +11,10 @@ dist/
 
 .ai-workflow
 .claude/
+# Codex 에이전트 설정
+.agents/
+.codex/
+AGENTS.md
+
+# Git Bash 크래시 덤프
+*.stackdump
