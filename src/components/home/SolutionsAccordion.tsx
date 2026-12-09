@@ -73,7 +73,7 @@ export default function SolutionsAccordion({ solutions, base }: Props) {
               />
 
               {/* 50% 딤 오버레이 */}
-              <div aria-hidden={true} className={'pointer-events-none absolute inset-0 -z-10 bg-black/50'} />
+              <div aria-hidden={true} className={'pointer-events-none absolute inset-0 -z-10 bg-surface-inverse-bolder/50'} />
 
               {/* Inactive Vertical Caption */}
               <div
@@ -139,7 +139,7 @@ export default function SolutionsAccordion({ solutions, base }: Props) {
             <img src={solution.photo.src} srcSet={solution.photo.srcSet} sizes={PHOTO_SIZES} loading={'lazy'} width={solution.photo.width} height={solution.photo.height} alt={''} aria-hidden={true} className={'absolute inset-0 -z-10 size-full object-cover'} />
 
             {/* 50% 딤 오버레이 */}
-            <div aria-hidden={true} className={'pointer-events-none absolute inset-0 -z-10 bg-black/50'} />
+            <div aria-hidden={true} className={'pointer-events-none absolute inset-0 -z-10 bg-surface-inverse-bolder/50'} />
 
             <div className={'p-7 drop-shadow-md sm:p-9'}>
               <p className={'text-xs font-semibold tracking-wide text-content-on-inverse drop-shadow-sm'}>{solution.code}</p>

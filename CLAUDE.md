@@ -120,7 +120,7 @@ Tailwind 는 `box-sizing: border-box` 라 콘텐츠 폭이 1440 이 아니라 14
 | 텍스트(인터랙션) | `text-content-interactive-` | `primary` `primary-hovered` `primary-pressed` `secondary` `secondary-hovered` `secondary-pressed` `selected` `visited` `inverse` |
 | 배경(정적) | `bg-surface-` | `primary` `secondary` `tertiary` `subtle` `card` `brand` `disabled` `info-subtle` `info-bold` `warning-subtle` `warning-bold` `success-subtle` `success-bold` `danger-subtle` `danger-bold` `inverse-bold` `inverse-bolder` |
 | 배경(인터랙션) | `bg-interactive-` | `primary` `primary-hovered` `primary-pressed` `secondary` `secondary-hovered` `secondary-pressed` `selected` `selected-hovered` `selected-pressed` `danger` `danger-hovered` `danger-pressed` |
-| 보더/아웃라인 | `border-line-` `outline-line-` `ring-line-` | `primary` `secondary` `tertiary` `focus-ring` `disabled` `info-subtle` `info` `warning-subtle` `warning` `success-subtle` `success` `danger-subtle` `danger` |
+| 보더/아웃라인 | `border-line-` `outline-line-` `ring-line-` | `primary` `secondary` `tertiary` `focus-ring` `disabled` `info-subtle` `info` `warning-subtle` `warning` `success-subtle` `success` `danger-subtle` `danger` `on-inverse` |
 
 `-bold` 는 채도 높은 강조(배지 배경 등), `-subtle` 은 옅은 배경, `on-inverse-*` 는 어두운 면
 (푸터·사진 오버레이) 위의 반전색이다. `surface-subtle`(`#F4F9FD`)은 옅은 섹션 배경,

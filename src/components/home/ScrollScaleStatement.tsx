@@ -46,7 +46,7 @@ function FloatingCard({ card, cardRef }: FloatingCardProps) {
         transform: 'translate3d(0, 0, 0)',
         willChange: 'opacity, transform',
       }}
-      className={'absolute flex size-[220px] shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-line-secondary bg-white shadow-xs'}
+      className={'absolute flex size-[220px] shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-line-secondary bg-surface-primary shadow-xs'}
     >
       {isVideo ? (
         <video

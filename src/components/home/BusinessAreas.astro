@@ -5,7 +5,7 @@ import { BUSINESS_AREAS } from '@/data/home';
 import { SITE } from '@/utils/constants';
 ---
 
-<section id="business" class="scroll-mt-16 bg-slate-50 pt-44 pb-40 lg:pt-56 lg:pb-48">
+<section id="business" class="scroll-mt-16 bg-surface-subtle pt-44 pb-40 lg:pt-56 lg:pb-48">
   <div class="page-container">
     <SectionHeading
       align="left"
@@ -21,9 +21,9 @@ import { SITE } from '@/utils/constants';
           aria-label={`${ area.title } 자세히 보기`}
           class="reveal group/flipping-card block h-[357px] w-full rounded-2xl perspective-[1000px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-focus-ring"
         >
-          <div class="relative size-full rounded-2xl border border-slate-200 bg-white transition-transform duration-700 transform-3d group-focus-within/flipping-card:transform-[rotateY(180deg)] group-hover/flipping-card:transform-[rotateY(180deg)]">
+          <div class="relative size-full rounded-2xl border border-line-secondary bg-surface-primary transition-transform duration-700 transform-3d group-focus-within/flipping-card:transform-[rotateY(180deg)] group-hover/flipping-card:transform-[rotateY(180deg)]">
             {/* Front Face */}
-            <div class="absolute inset-0 flex size-full transform-[rotateY(0deg)] flex-col justify-between overflow-hidden rounded-2xl bg-white px-8 pt-9 backface-hidden lg:px-10 lg:pt-10">
+            <div class="absolute inset-0 flex size-full transform-[rotateY(0deg)] flex-col justify-between overflow-hidden rounded-2xl bg-surface-primary px-8 pt-9 backface-hidden lg:px-10 lg:pt-10">
               <div class="relative z-10">
                 <p class="text-xl font-semibold text-content-secondary">{area.label}</p>
                 <p class="mt-2 text-3xl font-bold text-content-primary lg:text-4xl">{area.title}</p>

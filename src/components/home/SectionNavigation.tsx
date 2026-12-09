@@ -148,13 +148,13 @@ export default function SectionNavigation() {
           {/* 전체 얇은 기준선 (1px) */}
           <div
             className={`h-full w-px transition-colors duration-300 ${
-              isDarkBackground ? 'bg-white/20' : 'bg-line-secondary'
+              isDarkBackground ? 'bg-line-on-inverse' : 'bg-line-secondary'
             }`}
           />
           {/* 이미 읽은 진행선 (더 굵은 2.5px 선) */}
           <div
             className={`absolute top-0 w-[2.5px] rounded-full transition-all duration-300 ease-out ${
-              isDarkBackground ? 'bg-white' : 'bg-content-primary'
+              isDarkBackground ? 'bg-content-on-inverse' : 'bg-content-primary'
             }`}
             style={{ height: `${ progressPercent }%` }}
           />
@@ -174,7 +174,7 @@ export default function SectionNavigation() {
                   onClick={(e) => handleClick(e, section.id)}
                   aria-current={isActive ? 'location' : undefined}
                   className={`group/item flex items-center justify-start gap-3 rounded-md py-1.5 pr-3 pl-4 transition-colors focus-visible:ring-2 focus-visible:outline-none ${
-                    isDarkBackground ? 'focus-visible:ring-white' : 'text-halo focus-visible:ring-line-primary'
+                    isDarkBackground ? 'focus-visible:ring-content-on-inverse' : 'text-halo focus-visible:ring-line-primary'
                   }`}
                 >
                   {/* 단일 자릿수 인덱스 번호 (Pretendard 13pt) */}
@@ -182,14 +182,14 @@ export default function SectionNavigation() {
                     className={`text-[13pt] leading-none tracking-tight tabular-nums transition-colors duration-250 ${
                       isActive
                         ? isDarkBackground
-                          ? 'font-bold text-white'
+                          ? 'font-bold text-content-on-inverse'
                           : 'font-bold text-content-primary'
                         : isPassed
                           ? isDarkBackground
-                            ? 'font-medium text-white/80 group-hover/item:text-white'
+                            ? 'font-medium text-content-on-inverse/80 group-hover/item:text-content-on-inverse'
                             : 'font-medium text-content-secondary group-hover/item:text-content-primary'
                           : isDarkBackground
-                            ? 'font-normal text-white/40 group-hover/item:text-white/70'
+                            ? 'font-normal text-content-on-inverse/40 group-hover/item:text-content-on-inverse/70'
                             : 'font-normal text-content-tertiary/60 group-hover/item:text-content-secondary'
                     }`}
                   >
@@ -205,14 +205,14 @@ export default function SectionNavigation() {
                     } ${
                       isActive
                         ? isDarkBackground
-                          ? 'font-semibold text-white'
+                          ? 'font-semibold text-content-on-inverse'
                           : 'font-semibold text-content-primary'
                         : isPassed
                           ? isDarkBackground
-                            ? 'text-white/80 group-hover/item:text-white'
+                            ? 'text-content-on-inverse/80 group-hover/item:text-content-on-inverse'
                             : 'text-content-secondary group-hover/item:text-content-primary'
                           : isDarkBackground
-                            ? 'text-white/40 group-hover/item:text-white/70'
+                            ? 'text-content-on-inverse/40 group-hover/item:text-content-on-inverse/70'
                             : 'text-content-tertiary/70 group-hover/item:text-content-secondary'
                     }`}
                   >

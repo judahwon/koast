@@ -16,14 +16,6 @@ interface Props {
 
 const { items } = Astro.props;
 
-// 기본 그래픽 플레이스홀더 배경 테마
-const PLACEHOLDER_THEMES = [
-  'from-[#051937] via-[#004d7a] to-[#008793]', // 01 Waves / Marine
-  'from-[#0f2027] via-[#203a43] to-[#2c5364]', // 02 LineChart / Data
-  'from-[#141e30] via-[#243b55] to-[#141e30]', // 03 ShieldCheck / Trust
-  'from-[#0b192c] via-[#1e3e62] to-[#000000]', // 04 Layers / Tech & GIS
-  'from-[#111827] via-[#1f2937] to-[#374151]', // 05 Sparkles / Growth
-];
 ---
 
 <div class="mt-16 flex flex-col gap-16 lg:gap-24">
@@ -31,7 +23,6 @@ const PLACEHOLDER_THEMES = [
     items.map((item, index) => {
       const isEven = index % 2 === 1; // 02, 04 등 짝수 번호 (0-index 기준 홀수)
       const stepNumber = String(index + 1).padStart(2, '0');
-      const themeGradient = PLACEHOLDER_THEMES[index % PLACEHOLDER_THEMES.length];
       // 컨테이너 1440 - gap 80 = 1360 을 870:490 으로 갈라 이미지가 정확히 870px 이 되게 한다.
       const columns = isEven ? 'lg:grid-cols-[490fr_870fr]' : 'lg:grid-cols-[870fr_490fr]';
 
@@ -40,7 +31,7 @@ const PLACEHOLDER_THEMES = [
           {/* 이미지 영역 (870 x 436 px) */}
           {/* 진입 연출은 래퍼에 둔다. 카드 본체에 주면 hover scale 의 transition 과 서로 덮어쓴다. */}
           <div class={`converge ${ isEven ? 'converge-right lg:order-2' : 'converge-left lg:order-1' }`}>
-            <div class="relative overflow-hidden rounded-3xl bg-slate-900 transition-transform duration-500 ease-out group-hover:scale-102">
+            <div class="relative overflow-hidden rounded-3xl bg-surface-card transition-transform duration-500 ease-out group-hover:scale-102">
               <div class="relative aspect-870/436 w-full overflow-hidden">
                 {item.image ? (
                   typeof item.image === 'string' ? (
@@ -59,27 +50,12 @@ const PLACEHOLDER_THEMES = [
                     />
                   )
                 ) : (
-                  /* 이미지가 아직 등록되지 않았을 때 표시되는 고품질 플레이스홀더 */
-                  <div class={`relative flex size-full items-center justify-center bg-linear-to-br ${ themeGradient } p-8`}>
-                    {/* 배경 그리드 및 파티클 장식 */}
-                    <div
-                      class="pointer-events-none absolute inset-0 opacity-15"
-                      style={{
-                        backgroundImage:
-                          'radial-gradient(circle at 2px 2px, white 1px, transparent 0)',
-                        backgroundSize: '24px 24px',
-                      }}
-                    />
-                    <div class="relative flex flex-col items-center text-center">
-                      {item.icon && (
-                        <div class="flex size-16 items-center justify-center rounded-2xl bg-white/10 text-white backdrop-blur-md transition-transform duration-500 group-hover:scale-110">
-                          <Icon name={item.icon} class="size-8 text-cyan-300" />
-                        </div>
-                      )}
-                      <span class="mt-4 text-xs font-semibold tracking-wider text-white/50 uppercase">
-                        Image Area (870 × 436 px)
-                      </span>
-                    </div>
+                  <div class="flex size-full items-center justify-center bg-linear-to-br from-surface-card to-surface-subtle">
+                    {item.icon && (
+                      <div class="flex size-16 items-center justify-center rounded-2xl bg-surface-primary text-content-brand transition-transform duration-500 group-hover:scale-110">
+                        <Icon name={item.icon} class="size-8" />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

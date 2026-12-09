@@ -93,6 +93,7 @@
   --color-line-danger-subtle: var(--border-danger-subtle);
   --color-line-danger: var(--border-danger);
   --color-line-disabled: var(--border-disabled);
+  --color-line-on-inverse: var(--border-on-inverse);
 }
 
 :root {
@@ -169,6 +170,7 @@
   --border-danger-subtle: var(--color-red-100);
   --border-danger: var(--color-red-600);
   --border-disabled: var(--color-zinc-300);
+  --border-on-inverse: color-mix(in srgb, var(--color-white) 20%, transparent);
 }
 
 html {

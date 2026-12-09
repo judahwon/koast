@@ -24,7 +24,7 @@ const MARQUEE_SETS = [false, true];
       {MARQUEE_SETS.map((isClone) => (
         <div class="flex shrink-0 gap-3 pr-3 sm:gap-4 sm:pr-4 lg:gap-6 lg:pr-6" aria-hidden={isClone ? 'true' : undefined}>
           {PARTNERS.map((partner) => (
-            <div class="flex h-24 w-48 shrink-0 items-center justify-center rounded-2xl border border-white bg-surface-primary p-4 sm:h-32 sm:w-72 lg:h-44 lg:w-96 lg:p-6">
+            <div class="flex h-24 w-48 shrink-0 items-center justify-center rounded-2xl bg-surface-primary p-4 sm:h-32 sm:w-72 lg:h-44 lg:w-96 lg:p-6">
               <Image src={partner.logo} alt={partner.name} densities={[1, 2]} loading="lazy" class="h-10 w-auto max-w-[68%] object-contain sm:h-14 lg:h-19" />
             </div>
           ))}
