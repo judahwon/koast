@@ -130,7 +130,8 @@ export default function SectionNavigation() {
 
   return (
     <div
-      className={`fixed top-1/2 left-3 z-40 hidden -translate-y-1/2 transition-all duration-500 ease-out select-none lg:flex xl:left-5 ${
+      // 1600 미만에서는 좌측 여백이 80px 이 안 돼 내비가 섹션 제목·카드를 덮는다.
+      className={`fixed top-1/2 left-5 z-40 hidden -translate-y-1/2 transition-all duration-500 ease-out select-none min-[100rem]:flex ${
         isVisible ? 'pointer-events-auto translate-x-0 opacity-100' : 'pointer-events-none -translate-x-6 opacity-0'
       }`}
     >
@@ -165,7 +166,8 @@ export default function SectionNavigation() {
           {SECTIONS.map((section, index) => {
             const isActive = section.id === activeId;
             const isPassed = index < safeActiveIndex;
-            const showLabel = isHovered || isActive;
+            // 활성 라벨을 상시 노출하면 좌측 정렬 eyebrow 와 겹쳐 두 줄로 보인다. 라벨은 호버 때만 연다.
+            const showLabel = isHovered;
 
             return (
               <li key={section.id} className={'flex justify-start'}>
