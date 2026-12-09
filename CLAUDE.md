@@ -126,6 +126,7 @@ Tailwind 는 `box-sizing: border-box` 라 콘텐츠 폭이 1440 이 아니라 14
 (푸터·사진 오버레이) 위의 반전색이다. `surface-subtle`(`#F4F9FD`)은 옅은 섹션 배경,
 `surface-card`(`#F0F9FF`)는 카드 배경이다.
 새 색이 필요하면 컴포넌트에 hex 나 raw 팔레트를 박지 말고 `global.css` 에 토큰을 추가한다.
+데모 지도·차트의 위험도 단계 색은 `--chart-risk-0`~`4`(유틸 `bg-risk-0`~`4`)를 쓴다.
 
 **다크모드는 없다.** phase7 에서 라이트 전용으로 정리했다. `.dark`, `@custom-variant dark`,
 `localStorage['theme']`, `prefers-color-scheme` 를 다시 넣지 않는다.
@@ -151,8 +152,10 @@ Tailwind 는 `box-sizing: border-box` 라 콘텐츠 폭이 1440 이 아니라 14
 
 ### React 아일랜드
 
-`.tsx` 는 상태가 필요한 4개뿐이다 — `Navigation`(모바일 메뉴), `SolutionsAccordion`(홈 가로 아코디언),
-`ContactForm`, `ApplicationForm`.
+`.tsx` 는 상태가 필요한 곳에만 쓴다 — `Navigation`(모바일 메뉴), `SolutionsAccordion`(홈 가로 아코디언),
+`ContactForm`, `ApplicationForm`, 그리고 `src/components/projects/*Demo.tsx`(프로젝트 상세의 목데이터 데모, `client:visible`).
+데모는 `src/data/projects.ts` 의 `id` 로 `src/pages/projects/[id].astro` 에서 골라 붙이고, 데이터 파일은 `public/demo/` 에 둔다.
+OpenLayers(`ol`)는 데모에서만 불러오므로 홈 번들에는 들어가지 않는다.
 나머지는 전부 `.astro`. 새 컴포넌트는 기본적으로 `.astro` 로 만들고, 클라이언트 상태가 꼭 필요할 때만
 `.tsx` + `client:load` 를 쓴다.
 
