@@ -53,7 +53,7 @@ export default function SolutionsAccordion({ solutions, base }: Props) {
                   setActiveId(solution.id);
                 }
               }}
-              className={`group relative isolate shrink-0 basis-20 cursor-pointer overflow-hidden rounded-2xl transition-all duration-700 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring ${
+              className={`group relative isolate shrink-0 basis-20 cursor-pointer overflow-hidden rounded-2xl transition-all duration-700 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring motion-reduce:transition-none ${
                 isActive ? 'basis-40' : 'basis-20 hover:basis-24'
               }`}
             >
@@ -67,7 +67,7 @@ export default function SolutionsAccordion({ solutions, base }: Props) {
                 height={solution.photo.height}
                 alt={''}
                 aria-hidden={true}
-                className={`absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 ease-in-out ${
+                className={`absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 ease-in-out motion-reduce:transition-none ${
                   isActive ? 'scale-100' : 'scale-110 group-hover:scale-105'
                 }`}
               />
@@ -77,7 +77,7 @@ export default function SolutionsAccordion({ solutions, base }: Props) {
 
               {/* Inactive Vertical Caption */}
               <div
-                className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-500 ease-in-out ${
+                className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-500 ease-in-out motion-reduce:transition-none ${
                   isActive ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
                 }`}
               >
@@ -94,7 +94,7 @@ export default function SolutionsAccordion({ solutions, base }: Props) {
               {/* Active Panel Content */}
               <div
                 id={`solution-panel-${ solution.id }`}
-                className={`pointer-events-none absolute inset-y-0 left-0 flex w-full min-w-130 justify-between gap-10 p-12 drop-shadow-md transition-all duration-700 ease-in-out ${
+                className={`pointer-events-none absolute inset-y-0 left-0 flex w-full min-w-130 justify-between gap-10 p-12 drop-shadow-md transition-all duration-700 ease-in-out motion-reduce:transition-none ${
                   isActive ? 'translate-x-0 opacity-100' : '-translate-x-4 opacity-0'
                 }`}
               >

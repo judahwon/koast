@@ -97,6 +97,8 @@ export default function ScrollScaleStatement({
     let targetProgress = 0;
     let isRunning = false;
     let inView = false;
+    // 동작 줄이기 설정이면 관성 보간 없이 스크롤 위치에 바로 맞춘다.
+    const easing = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.15;
 
     // Cache responsive dimensions on resize
     let isMobile = false;
@@ -280,7 +282,7 @@ export default function ScrollScaleStatement({
     const loop = () => {
       const diff = targetProgress - currentProgress;
       if (Math.abs(diff) > 0.0001) {
-        currentProgress += diff * 0.15;
+        currentProgress += diff * easing;
         renderFrame(currentProgress);
         animationFrameId = requestAnimationFrame(loop);
       } else {

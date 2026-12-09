@@ -14,6 +14,8 @@ const isDarkHeroPage = currentPath === '/' || currentPath === '/services';
 const { darkTop = isDarkHeroPage } = Astro.props;
 ---
 
+<a href="#main" class="sr-only z-60 rounded-lg bg-interactive-primary px-4 py-2.5 text-sm font-semibold text-content-interactive-inverse focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring">본문 바로가기</a>
+
 <header
   id="site-header"
   data-dark-top={darkTop ? 'true' : 'false'}

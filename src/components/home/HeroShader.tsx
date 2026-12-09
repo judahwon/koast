@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { MeshGradient } from '@paper-design/shaders-react';
 
 interface HeroShaderProps {
@@ -6,6 +7,20 @@ interface HeroShaderProps {
   distortion?: number;
   swirl?: number;
   colors?: string[];
+}
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  return reduced;
 }
 
 export default function HeroShader({
@@ -20,6 +35,8 @@ export default function HeroShader({
     'hsl(211, 61%, 57%)',
   ],
 }: HeroShaderProps) {
+  const reducedMotion = usePrefersReducedMotion();
+
   return (
     <div className={`pointer-events-none absolute inset-0 -z-20 size-full overflow-hidden ${ className }`}>
       <MeshGradient
@@ -30,7 +47,7 @@ export default function HeroShader({
         offsetY={0}
         scale={1}
         rotation={0}
-        speed={speed}
+        speed={reducedMotion ? 0 : speed}
         colors={colors}
       />
     </div>

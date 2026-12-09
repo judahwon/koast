@@ -14,7 +14,7 @@ const { eyebrow, title, description } = Astro.props;
 
 <BaseLayout title={title} description={description}>
   <Header />
-  <main class="min-h-screen">
+  <main id="main" tabindex="-1" class="min-h-screen focus:outline-none">
     <article>
       <section class="bg-surface-subtle">
         <div class="page-container pt-36 pb-16">

@@ -15,7 +15,7 @@ const { title, description, ogImage, darkTop } = Astro.props;
 
 <BaseLayout title={title} description={description} ogImage={ogImage}>
   <Header darkTop={darkTop} />
-  <main class="min-h-screen pt-16">
+  <main id="main" tabindex="-1" class="min-h-screen pt-16 focus:outline-none">
     <slot />
   </main>
   <Footer />
