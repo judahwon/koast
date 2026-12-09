@@ -11,7 +11,7 @@ export const SITE = {
 
 export const NAV_LINKS = [
   { label: '회사소개', href: '/about' },
-  { label: '서비스', href: '/services' },
+  { label: '프로젝트', href: '/projects' },
   { label: '블로그', href: '/blog' },
   { label: '채용', href: '/careers' },
 ];

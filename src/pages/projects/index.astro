@@ -1,0 +1,126 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeading from '@/components/common/SectionHeading.astro';
+import Icon from '@/components/common/Icon.astro';
+import { PROJECTS } from '@/data/projects';
+import { SERVICES, type Service } from '@/data/services';
+import { SITE } from '@/utils/constants';
+import { stripEmphasis } from '@/utils/emphasis';
+
+const countByArea = (id: Service['id']) => PROJECTS.filter((project) => project.areas.includes(id)).length;
+---
+
+<PageLayout title="프로젝트" description="한국해양기상기술이 수행한 해양·기상 데이터 프로젝트와 실제로 동작하는 데모를 소개합니다.">
+  <section class="bg-surface-primary">
+    <div class="page-container pt-20 pb-14 lg:pt-28 lg:pb-16">
+      <SectionHeading class="reveal" align="left" as="h1" eyebrow="Projects" title="프로젝트와 데모" subtitle="수행한 프로젝트의 핵심 화면을 공개 가능한 샘플 데이터로 다시 구성했습니다. 데모는 직접 조작해 볼 수 있습니다." />
+    </div>
+  </section>
+
+  <section class="bg-surface-subtle" aria-labelledby="areas-title">
+    <div class="page-container py-14 lg:py-16">
+      <h2 id="areas-title" class="text-lg font-bold text-content-primary">사업 분야</h2>
+      <div class="reveal mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="사업 분야로 프로젝트 거르기">
+        {
+          SERVICES.map((service, i) => (
+            <button
+              type="button"
+              data-area-filter={service.id}
+              aria-pressed="false"
+              class="group flex items-center gap-4 rounded-2xl border border-line-secondary bg-surface-primary px-5 py-4 text-left transition-[border-color,box-shadow] hover:border-line-info hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring aria-pressed:border-line-info aria-pressed:bg-interactive-selected"
+            >
+              <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-card text-content-brand">
+                <Icon name={service.icon} class="size-5" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-baseline gap-2">
+                  <span class="text-xs font-bold text-content-brand tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="truncate font-bold text-content-primary">{service.title}</span>
+                </span>
+                <span class="mt-0.5 block truncate text-sm text-content-secondary">{service.summary}</span>
+              </span>
+              <span class="shrink-0 text-xs font-semibold text-content-tertiary tabular-nums">{countByArea(service.id)}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface-primary" aria-labelledby="list-title">
+    <div class="page-container py-16 lg:py-20">
+      <div class="flex items-center justify-between gap-4">
+        <h2 id="list-title" class="text-lg font-bold text-content-primary">
+          <span data-area-label>전체 프로젝트</span>
+        </h2>
+        <button type="button" data-area-reset hidden class="rounded-md text-sm font-medium text-content-secondary hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring">전체 보기</button>
+      </div>
+
+      <ul class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          PROJECTS.map((project) => (
+            <li data-project-areas={project.areas.join(' ')}>
+              <a
+                href={`${ SITE.base }/projects/${ project.id }`}
+                class="group flex h-full flex-col rounded-2xl border border-line-secondary bg-surface-primary p-7 transition-[border-color,box-shadow] hover:border-line-info hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring"
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm font-semibold text-content-brand">{project.category}</span>
+                  {project.demo && <span class="rounded-full bg-surface-info-subtle px-2.5 py-0.5 text-xs font-bold tracking-wider text-content-info-bold uppercase">Demo</span>}
+                </div>
+                <h3 class="mt-4 text-xl font-bold text-content-primary">{project.title}</h3>
+                <p class="mt-3 flex-1 leading-relaxed text-content-secondary">{stripEmphasis(project.summary)}</p>
+                <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-content-brand">
+                  자세히 보기 <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p data-area-empty hidden class="mt-6 rounded-2xl border border-dashed border-line-secondary px-6 py-12 text-center text-content-tertiary">이 분야의 프로젝트는 준비 중입니다.</p>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  const buttons = [...document.querySelectorAll('[data-area-filter]')];
+  const items = [...document.querySelectorAll('[data-project-areas]')];
+  const label = document.querySelector('[data-area-label]');
+  const reset = document.querySelector('[data-area-reset]');
+  const empty = document.querySelector('[data-area-empty]');
+
+  function apply(area) {
+    let visible = 0;
+    for (const item of items) {
+      const match = !area || item.dataset.projectAreas?.split(' ').includes(area);
+      item.hidden = !match;
+      if (match) visible += 1;
+    }
+    for (const button of buttons) {
+      const active = button.dataset.areaFilter === area;
+      button.setAttribute('aria-pressed', String(active));
+      if (active && label) label.textContent = button.querySelector('.truncate')?.textContent ?? '';
+    }
+    if (!area && label) label.textContent = '전체 프로젝트';
+    if (reset) reset.hidden = !area;
+    if (empty) empty.hidden = visible > 0;
+
+    // 홈 카드에서 ?area= 로 바로 들어올 수 있도록 주소에도 남긴다.
+    const url = new URL(window.location.href);
+    if (area) url.searchParams.set('area', area);
+    else url.searchParams.delete('area');
+    history.replaceState(null, '', url);
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const area = button.dataset.areaFilter ?? null;
+      apply(button.getAttribute('aria-pressed') === 'true' ? null : area);
+    });
+  }
+  reset?.addEventListener('click', () => apply(null));
+
+  const initial = new URLSearchParams(window.location.search).get('area');
+  if (initial && buttons.some((button) => button.dataset.areaFilter === initial)) apply(initial);
+</script>

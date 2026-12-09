@@ -1,6 +1,7 @@
 export interface Service {
   id: 'observation' | 'hardware' | 'modeling' | 'visualization' | 'system' | 'si';
   title: string;
+  summary: string;
   description: string;
   icon: string;
   details: string[];
@@ -14,6 +15,7 @@ export const SERVICES: Service[] = [
   {
     id: 'observation',
     title: '해양·기상 관측 시스템',
+    summary: '관측자료 수집·모니터링·품질관리',
     description:
       '해양과 기상 현장의 다양한 관측자료를 안정적으로 수집하고 관리할 수 있는 관측 시스템을 구축합니다.',
     icon: 'Radar',
@@ -34,6 +36,7 @@ export const SERVICES: Service[] = [
   {
     id: 'hardware',
     title: '데이터 수집·통신 하드웨어',
+    summary: '데이터로거·통신장비·원격 전원제어',
     description:
       '현장 센서에서 발생하는 데이터를 안정적으로 수집하고 전송하기 위한 데이터로거, 통신장비, 전원제어장치 등을 제공합니다.',
     icon: 'Cpu',
@@ -57,6 +60,7 @@ export const SERVICES: Service[] = [
   {
     id: 'modeling',
     title: '수치모델링 및 예측 시스템',
+    summary: '조석·조류·해상상태 예측 시스템',
     description:
       '해양·기상 수치모델 결과를 활용해 조석, 조류, 해상상태, 기상정보 등 예측자료를 제공하고 운영 시스템으로 구축합니다.',
     icon: 'LineChart',
@@ -78,6 +82,7 @@ export const SERVICES: Service[] = [
   {
     id: 'visualization',
     title: 'GIS 및 3D 데이터 시각화',
+    summary: '지도·3D 지구 위 과학데이터 표출',
     description:
       '복잡한 해양·기상 과학데이터를 지도, 3D 지구, 그래프, 시계열 화면으로 직관적으로 표출합니다.',
     icon: 'Globe',
@@ -100,6 +105,7 @@ export const SERVICES: Service[] = [
   {
     id: 'system',
     title: '웹·모바일·관제 시스템 구축',
+    summary: '웹·모바일 서비스와 통합 관제',
     description:
       '기관의 업무 목적에 맞는 웹 시스템, 모바일 서비스, 통합 관제 플랫폼을 설계하고 구축합니다.',
     icon: 'Monitor',
@@ -122,6 +128,7 @@ export const SERVICES: Service[] = [
   {
     id: 'si',
     title: '연구·공공기관 맞춤형 SI',
+    summary: '연구·공공기관 맞춤형 시스템 구축',
     description:
       '해양·기상 연구, 공공 데이터 서비스, 재난 안전 시스템 등 기관별 요구사항에 맞춘 맞춤형 시스템을 구축합니다.',
     icon: 'Building',

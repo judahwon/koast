@@ -1,0 +1,154 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeading from '@/components/common/SectionHeading.astro';
+import Button from '@/components/common/Button.astro';
+import StreamlineDemo from '@/components/projects/StreamlineDemo.tsx';
+import AisarDemo from '@/components/projects/AisarDemo.tsx';
+import AquaFarmDemo from '@/components/projects/AquaFarmDemo.tsx';
+import ImodDemo from '@/components/projects/ImodDemo.tsx';
+import NaraeDemo from '@/components/projects/NaraeDemo.tsx';
+import { PROJECTS, type Project } from '@/data/projects';
+import { SITE } from '@/utils/constants';
+import { splitEmphasis, stripEmphasis } from '@/utils/emphasis';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const meta = [
+  { label: '기간', value: project.period },
+  { label: '형태', value: project.type },
+  { label: '기술', value: project.stack.join(' · ') },
+];
+---
+
+<PageLayout title={project.title} description={stripEmphasis(project.summary)}>
+  <section class="bg-surface-primary">
+    <div class="page-container pt-12 pb-14 lg:pt-20 lg:pb-16">
+      <a href={`${ SITE.base }/projects`} class="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring">
+        <span aria-hidden="true">←</span> 프로젝트 목록
+      </a>
+
+      <div class="reveal mt-8">
+        <p class="text-lg font-semibold tracking-wide text-content-brand">{project.category}</p>
+        <h1 class="mt-3 text-3xl leading-tight font-bold tracking-tight text-balance text-content-primary sm:text-4xl lg:text-5xl">{project.title}</h1>
+        <p class="mt-5 text-xl leading-relaxed text-content-secondary">
+          {splitEmphasis(project.summary).map((part) => (part.strong ? <strong class="font-bold text-content-brand">{part.text}</strong> : part.text))}
+        </p>
+      </div>
+
+      <dl class="reveal mt-10 grid gap-px overflow-hidden rounded-2xl border border-line-secondary bg-line-secondary sm:grid-cols-3">
+        {
+          meta.map((item) => (
+            <div class="bg-surface-primary px-6 py-5">
+              <dt class="text-sm font-medium text-content-tertiary">{item.label}</dt>
+              <dd class="mt-1.5 text-base font-semibold text-content-primary">{item.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  {
+    project.demo && (
+      <section class="bg-surface-primary" aria-labelledby="demo-title">
+        <div class="page-container pb-20 lg:pb-28">
+          <div class="mb-5 flex flex-wrap items-center gap-3">
+            <span class="rounded-full bg-surface-info-subtle px-3 py-1 text-xs font-bold tracking-wider text-content-info-bold uppercase">Live Demo</span>
+            <h2 id="demo-title" class="text-xl font-bold text-content-primary">{project.demo.title}</h2>
+          </div>
+
+          {project.id === 'webgl-streamline-layer' && <StreamlineDemo base={SITE.base} client:visible />}
+          {project.id === 'aisar' && <AisarDemo base={SITE.base} client:visible />}
+          {project.id === 'aqua-farm' && <AquaFarmDemo client:visible />}
+          {project.id === 'narae-weather' && <NaraeDemo base={SITE.base} client:visible />}
+          {project.id === 'nims-imod' && <ImodDemo base={SITE.base} client:visible />}
+
+          <p class="mt-4 text-sm leading-relaxed text-content-tertiary">{project.demo.caption}</p>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="border-t border-line-secondary bg-surface-primary">
+    <div class="page-container grid gap-10 py-20 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-28">
+      <SectionHeading class="reveal" align="left" eyebrow="Overview" title="프로젝트 개요" />
+      <div class="reveal space-y-5 text-lg leading-relaxed text-pretty text-content-secondary">
+        {project.overview.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface-subtle">
+    <div class="page-container py-20 lg:py-28">
+      <SectionHeading class="reveal" align="left" eyebrow="Key Points" title="핵심 기술" />
+      <ol class="reveal mt-12 grid gap-6 md:grid-cols-2">
+        {
+          project.features.map((feature, i) => (
+            <li class="rounded-2xl border border-line-secondary bg-surface-primary p-7 lg:p-8">
+              <span class="text-sm font-bold text-content-brand">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-3 text-xl font-bold text-content-primary">{feature.title}</h3>
+              <p class="mt-3 leading-relaxed text-content-secondary">{feature.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {
+    project.detail && (
+      <section class="bg-surface-primary">
+        <div class="page-container py-20 lg:py-28">
+          <SectionHeading class="reveal" align="left" eyebrow="Details" title="상세" />
+
+          <div class="mt-8 divide-y divide-line-secondary">
+            {
+              project.detail.sections.map((section) => (
+                <div class="reveal grid gap-6 py-12 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-14">
+                  <h3 class="text-2xl font-bold text-content-primary">{section.title}</h3>
+                  <div>
+                    <div class="space-y-5 text-lg leading-relaxed text-pretty text-content-secondary">
+                      {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+                    </div>
+                    {section.steps && (
+                      <ol class="mt-8 space-y-6 border-l border-line-secondary">
+                        {section.steps.map((step, i) => (
+                          <li class="relative pl-8">
+                            <span class="absolute top-0.5 -left-3 flex size-6 items-center justify-center rounded-full bg-surface-info-subtle text-xs font-bold text-content-info-bold">{i + 1}</span>
+                            <p class="font-bold text-content-primary">{step.title}</p>
+                            <p class="mt-1.5 leading-relaxed text-content-secondary">{step.description}</p>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="bg-surface-primary">
+    <div class="page-container py-20 lg:py-28">
+      <div class="reveal rounded-3xl bg-linear-to-br from-surface-card to-surface-subtle px-6 py-14 lg:p-16">
+        <SectionHeading eyebrow="Contact Us" title="비슷한 시스템이 필요하신가요?" subtitle="데이터 형태와 업무 화면을 알려주시면 맞춤 구성을 제안드립니다." />
+        <div class="mt-9 text-center">
+          <Button href={`${ SITE.base }/contact`} size="lg" shape="pill">전문가에게 문의하기</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</PageLayout>

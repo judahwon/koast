@@ -94,6 +94,11 @@
   --color-line-danger: var(--border-danger);
   --color-line-disabled: var(--border-disabled);
   --color-line-on-inverse: var(--border-on-inverse);
+  --color-risk-0: var(--chart-risk-0);
+  --color-risk-1: var(--chart-risk-1);
+  --color-risk-2: var(--chart-risk-2);
+  --color-risk-3: var(--chart-risk-3);
+  --color-risk-4: var(--chart-risk-4);
 }
 
 :root {
@@ -171,6 +176,13 @@
   --border-danger: var(--color-red-600);
   --border-disabled: var(--color-zinc-300);
   --border-on-inverse: color-mix(in srgb, var(--color-white) 20%, transparent);
+
+  /* 데모 지도·차트의 위험도 단계 색 (0 안전 → 4 매우 위험) */
+  --chart-risk-0: var(--color-green-500);
+  --chart-risk-1: var(--color-yellow-400);
+  --chart-risk-2: var(--color-orange-500);
+  --chart-risk-3: var(--color-red-500);
+  --chart-risk-4: var(--color-purple-500);
 }
 
 html {
