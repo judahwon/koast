@@ -21,7 +21,7 @@ export const NAV_CTA = { label: '문의하기', href: '/contact' };
 
 export const COMPANY = {
   name: '한국해양기상기술',
-  legalName: '한국해양기상기술(주)',
+  legalName: '(주)한국해양기상기술',
   wordmark: 'KOAST',
   fullNameEn: 'Korea Oceanic & Atmospheric System Technology',
   email: 'info@koast.net',
