@@ -16,10 +16,10 @@ import heroCareers from '@/assets/images/careers/hero-careers.png';
   <PageHero image={heroCareers}>
     해양·기상 데이터를<br class="hidden sm:inline" /> 의사결정으로 연결합니다
     <div slot="after" class="page-container mt-16 lg:mt-24">
-      <div class="reveal grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="reveal grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
         {
           HIGHLIGHTS.map((item) => (
-            <div class="rounded-2xl bg-surface-primary px-6 py-8 text-center">
+            <div class="rounded-2xl bg-surface-primary px-4 py-6 text-center sm:px-6 sm:py-8">
               <p class="text-3xl font-bold text-content-interactive-primary lg:text-4xl"><SlotNumber value={item.value} /></p>
               <p class="mt-2 text-sm text-content-secondary">{item.label}</p>
             </div>

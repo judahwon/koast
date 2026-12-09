@@ -1,50 +1,94 @@
 ---
-import SectionHeading from '@/components/common/SectionHeading.astro';
-import Card from '@/components/common/Card.astro';
 import { VISION, MISSION, CORE_VALUES } from '@/data/company';
+
+const sentences = VISION.description.split('. ').map((s, i, arr) => (i < arr.length - 1 ? `${ s }.` : s));
 ---
 
 <section class="bg-surface-primary">
-  <div class="page-container py-20 lg:py-28">
-    <SectionHeading class="reveal" align="left" eyebrow="Vision & Mission" title="회사 개요" subtitle={VISION.description} />
+  <div class="page-container grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
+    <div class="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
+      <p class="reveal text-sm font-bold tracking-wide text-content-brand">Vision & Mission</p>
+      <h2 class="reveal mt-4 text-3xl leading-tight font-bold tracking-tight text-content-primary lg:text-5xl">{VISION.title}</h2>
+      <p class="reveal mt-6 text-lg leading-relaxed text-content-secondary">{VISION.subtitle}</p>
+    </div>
 
-    <div class="reveal mt-14 grid gap-6 lg:mt-16 lg:grid-cols-2">
-      <div class="rounded-2xl bg-surface-brand p-8 lg:p-10">
-        <p class="text-sm font-bold tracking-wide text-content-on-inverse">VISION</p>
-        <h3 class="mt-4 text-2xl leading-snug font-bold text-content-on-inverse lg:text-3xl">{VISION.title}</h3>
-        <p class="mt-4 text-base text-content-on-inverse">{VISION.subtitle}</p>
+    <div data-split-body class="relative lg:col-span-7 lg:pt-3">
+      <div aria-hidden="true" class="absolute top-0 -left-6 hidden h-full w-px bg-line-secondary lg:-left-8 lg:block">
+        <span data-split-rail class="absolute inset-0 origin-top bg-surface-brand" style={'transform: scaleY(0)'} />
       </div>
-
-      <div class="rounded-2xl bg-surface-card p-8 lg:p-10">
-        <p class="text-sm font-bold tracking-wide text-content-brand">MISSION</p>
-        <ul class="mt-4 space-y-3">
-          {
-            MISSION.items.map((item) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-surface-brand" />
-                <span class="text-base text-content-secondary">{item}</span>
-              </li>
-            ))
-          }
-        </ul>
+      <div class="space-y-8 lg:space-y-10">
+        {
+          sentences.map((line) => (
+            <p class="reveal text-xl leading-relaxed text-content-secondary lg:text-2xl lg:leading-relaxed">{line}</p>
+          ))
+        }
       </div>
     </div>
+  </div>
+</section>
+
+<section class="border-t border-line-primary bg-surface-primary">
+  <div class="page-container grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
+    <div class="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
+      <p class="reveal text-sm font-bold tracking-wide text-content-brand">Mission</p>
+      <h3 class="reveal mt-4 text-3xl leading-tight font-bold tracking-tight text-content-primary lg:text-4xl">{MISSION.title}</h3>
+    </div>
+
+    <ul class="lg:col-span-7">
+      {
+        MISSION.items.map((item) => (
+          <li class="reveal border-b border-line-primary py-8 first:pt-0 lg:py-10">
+            <p class="text-2xl leading-snug font-bold text-content-primary lg:text-4xl lg:leading-snug">{item}</p>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>
 
 <section class="bg-surface-subtle">
-  <div class="page-container py-20 lg:py-28">
-    <SectionHeading class="reveal" eyebrow="Core Values" title="핵심 가치" subtitle="해양·기상 도메인에 특화된 다섯 가지 기준으로 프로젝트를 수행합니다." />
+  <div class="page-container grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
+    <div class="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
+      <p class="reveal text-sm font-bold tracking-wide text-content-brand">Core Values</p>
+      <h3 class="reveal mt-4 text-3xl leading-tight font-bold tracking-tight text-content-primary lg:text-4xl">핵심 가치</h3>
+      <p class="reveal mt-6 text-base leading-relaxed text-content-secondary">해양·기상 도메인에 특화된 다섯 가지 기준으로 프로젝트를 수행합니다.</p>
+    </div>
 
-    <div class="reveal mt-14 grid gap-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-5">
+    <ul class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:col-span-7">
       {
         CORE_VALUES.map((value) => (
-          <Card class="h-full text-center">
-            <h3 class="text-lg font-bold text-content-primary">{value.title}</h3>
-            <p class="mt-3 text-sm leading-relaxed text-content-secondary">{value.description}</p>
-          </Card>
+          <li class="reveal border-t border-line-primary pt-6">
+            <h4 class="text-xl font-bold text-content-primary">{value.title}</h4>
+            <p class="mt-3 text-base leading-relaxed text-content-secondary">{value.description}</p>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </div>
 </section>
+
+<script>
+  const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
+  const splitBody = document.querySelector<HTMLElement>('[data-split-body]');
+  const splitRail = splitBody?.querySelector<HTMLElement>('[data-split-rail]');
+
+  const render = () => {
+    if (!splitBody || !splitRail) return;
+    const rect = splitBody.getBoundingClientRect();
+    const p = clamp((window.innerHeight - rect.top) / (rect.height + (window.innerHeight * 0.5)));
+    splitRail.style.transform = `scaleY(${ p.toFixed(4) })`;
+  };
+
+  let frame = 0;
+  const requestRender = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      render();
+    });
+  };
+
+  render();
+  window.addEventListener('scroll', requestRender, { passive: true });
+  window.addEventListener('resize', requestRender, { passive: true });
+</script>
