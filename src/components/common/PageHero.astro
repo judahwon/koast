@@ -4,10 +4,16 @@ import type { ImageMetadata } from 'astro';
 
 interface Props {
   image: ImageMetadata;
-  position?: 'center' | 'bottom';
+  position?: 'center' | 'lower' | 'bottom';
 }
 
 const { image, position = 'bottom' } = Astro.props;
+
+const positionClass = {
+  center: 'object-center',
+  lower: 'object-[center_70%]',
+  bottom: 'object-bottom',
+}[position];
 ---
 
 <!-- 고정 헤더가 상단에서 투명하므로 배경 밴드를 헤더 아래까지 끌어올린다. -->
@@ -26,6 +32,6 @@ const { image, position = 'bottom' } = Astro.props;
     sizes="100vw"
     loading="eager"
     aria-hidden="true"
-    class={`pointer-events-none absolute inset-0 -z-10 size-full object-cover select-none ${ position === 'center' ? 'object-center' : 'object-bottom' }`}
+    class={`pointer-events-none absolute inset-0 -z-10 size-full object-cover select-none ${ positionClass }`}
   />
 </section>

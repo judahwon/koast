@@ -10,9 +10,78 @@ import HeroShader from './HeroShader.tsx';
   {/* 텍스트 가독성을 위한 은은한 다크 오버레이 */}
   <div class="pointer-events-none absolute inset-0 -z-10 bg-surface-inverse-bolder/25" aria-hidden="true" />
 
-  <div class="page-container reveal relative z-10">
+  <div class="page-container relative z-10">
     <h1 class="text-3xl leading-snug font-bold tracking-tight text-balance text-content-on-inverse drop-shadow-lg sm:text-4xl lg:text-5xl lg:leading-15.5">
-      해양과 기상 데이터로<br class="hidden sm:inline" /> 안전한 미래를 만들어갑니다.
+      <span class="hero-rise block">해양과 기상 데이터로</span>
+      <span class="hero-rise block" style="--hero-delay: 0.25s">안전한 미래를 만들어갑니다.</span>
     </h1>
+    <p class="hero-rise mt-5 text-lg font-medium text-content-on-inverse-secondary drop-shadow-lg sm:text-xl lg:mt-7 lg:text-2xl" style="--hero-delay: 0.45s">(주)한국해양기상기술</p>
   </div>
+
+  <a href="#business" class="hero-rise absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 rounded-sm text-content-on-inverse focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-focus-ring lg:bottom-10" style="--hero-delay: 0.9s">
+    <span class="sr-only">아래로 스크롤</span>
+    <span class="text-xs font-medium tracking-[0.3em] uppercase" aria-hidden="true">Scroll</span>
+    <span class="hero-scroll-track" aria-hidden="true"><span class="hero-scroll-dash"></span></span>
+  </a>
 </section>
+
+<style>
+  .hero-scroll-track {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 3.5rem;
+    overflow: hidden;
+    background: var(--border-on-inverse);
+  }
+
+  .hero-scroll-dash {
+    position: absolute;
+    inset: 0;
+    background: var(--content-on-inverse);
+    transform: translateY(-100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-rise {
+      animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0.1s) both;
+    }
+
+    .hero-scroll-dash {
+      animation: hero-scroll-dash 2.2s cubic-bezier(0.65, 0, 0.35, 1) 1.4s infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scroll-dash {
+      transform: none;
+      opacity: 0.6;
+    }
+  }
+
+  /* Tailwind 의 -translate-x-1/2 는 translate 속성이라 transform 으로 올려야 스크롤 표시의 가운데 정렬이 유지된다. */
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(1.25rem);
+    }
+
+    to {
+      opacity: 1;
+      filter: none;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-scroll-dash {
+    0% {
+      transform: translateY(-100%);
+    }
+
+    55%,
+    100% {
+      transform: translateY(100%);
+    }
+  }
+</style>

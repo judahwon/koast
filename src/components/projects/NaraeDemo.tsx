@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import OlMap from 'ol/Map';
 import View from 'ol/View';
 import Feature from 'ol/Feature';
@@ -10,6 +10,7 @@ import { Circle as CircleStyle, Fill, Stroke, Style, Text } from 'ol/style';
 import { defaults as defaultInteractions } from 'ol/interaction/defaults';
 import { boundingExtent } from 'ol/extent';
 import { fromLonLat } from 'ol/proj';
+import { bindShiftWheelZoom, MapControls } from './mapZoom';
 
 interface Props {
   base: string;
@@ -217,14 +218,20 @@ export default function NaraeDemo({ base }: Props) {
     });
     mapRef.current = map;
     sourcesRef.current = { route, grid };
+    const unbindZoom = bindShiftWheelZoom(map);
     setReady(true);
     return () => {
+      unbindZoom();
       map.setTarget(undefined);
       map.dispose();
       mapRef.current = null;
       sourcesRef.current = null;
     };
   }, [base]);
+
+  const fitRoute = useCallback(() => {
+    mapRef.current?.getView().fit(boundingExtent(routeDef.points.map((p) => fromLonLat(p.at))), { padding: [40, 90, 40, 90], duration: 400, maxZoom: 8 });
+  }, [routeDef]);
 
   useEffect(() => {
     const sources = sourcesRef.current;
@@ -259,8 +266,8 @@ export default function NaraeDemo({ base }: Props) {
       }));
       sources.route.addFeature(f);
     });
-    map.getView().fit(boundingExtent(routeDef.points.map((p) => fromLonLat(p.at))), { padding: [40, 90, 40, 90], duration: 400, maxZoom: 8 });
-  }, [ready, routeDef, legRisk, hazard, fh]);
+    fitRoute();
+  }, [ready, routeDef, legRisk, hazard, fh, fitRoute]);
 
   const segmented = (active: boolean) => `h-8 rounded-md px-3 transition-colors ${ active ? 'bg-surface-inverse-bold text-content-on-inverse' : 'text-content-on-inverse-tertiary hover:text-content-on-inverse' }`;
 
@@ -290,6 +297,7 @@ export default function NaraeDemo({ base }: Props) {
         <div className={'relative h-96 lg:h-104'}>
           <div ref={targetRef} className={'absolute inset-0'} role={'application'} aria-label={'구간별 위험 등급으로 칠한 항로 지도'} />
           <p className={'absolute top-3 left-3 rounded-md bg-surface-inverse-bold/85 px-2.5 py-1.5 text-xs text-content-on-inverse-secondary backdrop-blur-sm'}>{`옅은 격자: 순항 고도 ${ CRUISE_FT.toLocaleString() }ft 의 위험 영역`}</p>
+          <MapControls mapRef={mapRef} onReset={fitRoute} className={'absolute right-3 bottom-3'} />
         </div>
         <div className={'border-t border-line-on-inverse p-5 lg:border-t-0 lg:border-l'}>
           <h4 className={'text-sm font-semibold'}>{`구간별 ${ HAZARDS.find((h) => h.id === hazard)?.label } 위험`}</h4>

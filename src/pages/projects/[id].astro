@@ -7,6 +7,11 @@ import AisarDemo from '@/components/projects/AisarDemo.tsx';
 import AquaFarmDemo from '@/components/projects/AquaFarmDemo.tsx';
 import ImodDemo from '@/components/projects/ImodDemo.tsx';
 import NaraeDemo from '@/components/projects/NaraeDemo.tsx';
+import IuuDemo from '@/components/projects/IuuDemo.tsx';
+import OceanTwinDemo from '@/components/projects/OceanTwinDemo.tsx';
+import OilSpillDemo from '@/components/projects/OilSpillDemo.tsx';
+import MmisDemo from '@/components/projects/MmisDemo.tsx';
+import ForestFuelDemo from '@/components/projects/ForestFuelDemo.tsx';
 import { PROJECTS, type Project } from '@/data/projects';
 import { SITE } from '@/utils/constants';
 import { splitEmphasis, stripEmphasis } from '@/utils/emphasis';
@@ -59,21 +64,58 @@ const meta = [
   </section>
 
   {
-    project.demo && (
-      <section class="bg-surface-primary" aria-labelledby="demo-title">
-        <div class="page-container pb-20 lg:pb-28">
-          <div class="mb-5 flex flex-wrap items-center gap-3">
-            <span class="rounded-full bg-surface-info-subtle px-3 py-1 text-xs font-bold tracking-wider text-content-info-bold uppercase">Live Demo</span>
-            <h2 id="demo-title" class="text-xl font-bold text-content-primary">{project.demo.title}</h2>
-          </div>
+    (project.demo || project.videos || project.image) && (
+      <section class="bg-surface-primary" aria-label="데모와 자료">
+        <div class="page-container space-y-16 pb-20 lg:space-y-20 lg:pb-28">
+          {
+            project.demo && (
+              <div>
+                <div class="mb-5 flex flex-wrap items-center gap-3">
+                  <span class="rounded-full bg-surface-info-subtle px-3 py-1 text-xs font-bold tracking-wider text-content-info-bold uppercase">Live Demo</span>
+                  <h2 class="text-xl font-bold text-content-primary">{project.demo.title}</h2>
+                </div>
 
-          {project.id === 'webgl-streamline-layer' && <StreamlineDemo base={SITE.base} client:visible />}
-          {project.id === 'aisar' && <AisarDemo base={SITE.base} client:visible />}
-          {project.id === 'aqua-farm' && <AquaFarmDemo client:visible />}
-          {project.id === 'narae-weather' && <NaraeDemo base={SITE.base} client:visible />}
-          {project.id === 'nims-imod' && <ImodDemo base={SITE.base} client:visible />}
+                {project.id === 'webgl-streamline-layer' && <StreamlineDemo base={SITE.base} client:visible />}
+                {project.id === 'aisar' && <AisarDemo base={SITE.base} client:visible />}
+                {project.id === 'aqua-farm' && <AquaFarmDemo client:visible />}
+                {project.id === 'narae-weather' && <NaraeDemo base={SITE.base} client:visible />}
+                {project.id === 'nims-imod' && <ImodDemo base={SITE.base} client:visible />}
+                {project.id === 'iuu-em' && <IuuDemo base={SITE.base} client:visible />}
+                {project.id === 'ocean-digital-twin' && <OceanTwinDemo base={SITE.base} client:visible />}
+                {project.id === 'marine-pollution' && <OilSpillDemo base={SITE.base} client:visible />}
+                {project.id === 'marine-weather' && <MmisDemo base={SITE.base} client:visible />}
+                {project.id === 'forest-fire-fuel' && <ForestFuelDemo client:visible />}
 
-          <p class="mt-4 text-sm leading-relaxed text-content-tertiary">{project.demo.caption}</p>
+                <p class="mt-4 text-sm leading-relaxed text-content-tertiary">{project.demo.caption}</p>
+              </div>
+            )
+          }
+
+          {
+            project.image && (
+              <figure>
+                <div class="mb-5 flex flex-wrap items-center gap-3">
+                  <span class="rounded-full bg-surface-info-subtle px-3 py-1 text-xs font-bold tracking-wider text-content-info-bold uppercase">Preview</span>
+                  <h2 class="text-xl font-bold text-content-primary">{project.image.title}</h2>
+                </div>
+                <img class="w-full rounded-2xl border border-line-secondary" src={`${ SITE.base }${ project.image.src }`} alt={project.image.alt} width={project.image.width} height={project.image.height} loading="lazy" decoding="async" />
+                <figcaption class="mt-4 text-sm leading-relaxed text-content-tertiary">{project.image.caption}</figcaption>
+              </figure>
+            )
+          }
+
+          {
+            project.videos?.map((video) => (
+              <div>
+                <div class="mb-5 flex flex-wrap items-center gap-3">
+                  <span class="rounded-full bg-surface-info-subtle px-3 py-1 text-xs font-bold tracking-wider text-content-info-bold uppercase">Video</span>
+                  <h2 class="text-xl font-bold text-content-primary">{video.title}</h2>
+                </div>
+                <video class="aspect-video w-full rounded-2xl bg-surface-inverse-bolder" src={`${ SITE.base }${ video.src }`} poster={`${ SITE.base }${ video.poster }`} controls playsinline preload="none" />
+                <p class="mt-4 text-sm leading-relaxed text-content-tertiary">{video.caption}</p>
+              </div>
+            ))
+          }
         </div>
       </section>
     )

@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev        # 개발 서버 (localhost:4321, 사용 중이면 4322, 4323 … 으로 넘어간다)
+npm run dev        # 개발 서버 (localhost:3369 고정, 사용 중이면 다른 포트로 넘어가지 않고 실패한다)
 npm run build      # 정적 빌드 → dist/
 npm run preview    # 빌드 결과 미리보기
 npm run lint       # ESLint 검사
@@ -14,7 +14,7 @@ npm run lint:fix   # 자동 수정
 
 Astro 7 은 AI 에이전트가 띄운 dev 서버를 백그라운드에 상주시키고, lock 파일로 두 번째 실행을
 "Another astro dev server is already running" 에러로 막는다. `npm run dev` 는 `--ignore-lock` 으로 이 검사를
-건너뛰므로 이미 서버가 떠 있어도 다음 빈 포트로 하나 더 뜬다. 대신 이렇게 띄운 서버는 lock 을 남기지 않아
+건너뛰지만, 포트가 3369 로 고정(`strictPort`)이라 3369 가 이미 쓰이고 있으면 실패한다. 대신 이렇게 띄운 서버는 lock 을 남기지 않아
 `astro dev stop|status|logs` 에 잡히지 않으니 터미널에서 Ctrl+C 로 끈다.
 설정 파일(`astro.config.mjs`)을 고쳤을 때는 자동 반영되지 않으므로 반드시 재시작해야 한다.
 아래 명령은 lock 을 쓰는 상주 서버(에이전트가 띄운 것)용이다:
@@ -39,7 +39,7 @@ Claude 가 스스로 할 수 있는 검증은 코드 읽기와 `npm run lint` �
 
 예외 — 사용자가 자리를 비운 상태에서 시각 검증이 필요하다고 명시적으로 위임한 경우에 한해,
 **`npx astro dev --port 4322`** 로 검증 전용 서버를 띄울 수 있다. 위 두 이유(포트 충돌, `dist/` 덮어쓰기)를
-모두 피하기 때문이다. 기본 포트 4321 은 어떤 경우에도 점유하지 않는다. 검증이 끝나면 `npx astro dev stop` 으로 내린다.
+모두 피하기 때문이다. 기본 포트 3369 는 어떤 경우에도 점유하지 않는다. 검증이 끝나면 `npx astro dev stop` 으로 내린다.
 (`npm run dev` 는 `--ignore-lock` 이 붙어 있어 에이전트 환경의 자동 백그라운드 실행과 충돌해 에러로 끝난다.)
 
 테스트 프레임워크는 아직 없다.
@@ -137,7 +137,7 @@ Tailwind 는 `box-sizing: border-box` 라 콘텐츠 폭이 1440 이 아니라 14
 - `PageLayout.astro` — BaseLayout + Header/Footer. 일반 페이지는 전부 이걸 쓴다.
 - `BlogPostLayout.astro` — 블로그 상세 전용.
 
-`src/pages/` 파일 라우팅. 정적 페이지는 `src/data/*.ts` 의 상수 배열(`SERVICES`, 회사 정보 등)을
+`src/pages/` 파일 라우팅. 정적 페이지는 `src/data/*.ts` 의 상수 배열(`PROJECTS`, `AREAS`, 회사 정보 등)을
 읽어 렌더링하므로, 내용 수정은 컴포넌트가 아니라 `src/data/` 에서 한다.
 
 ### 콘텐츠 컬렉션

@@ -9,11 +9,11 @@ import Timeline from '@/components/about/Timeline.astro';
 import Certifications from '@/components/about/Certifications.astro';
 import { HIGHLIGHTS } from '@/data/company';
 import { SITE } from '@/utils/constants';
-import heroCareers from '@/assets/images/careers/hero-careers.png';
+import heroAbout from '@/assets/images/home/image_cloud.webp';
 ---
 
 <PageLayout title="회사소개" description="한국해양기상기술의 비전, 미션, 연혁, 인증을 소개합니다.">
-  <PageHero image={heroCareers}>
+  <PageHero image={heroAbout} position="center">
     해양·기상 데이터를<br class="hidden sm:inline" /> 의사결정으로 연결합니다
     <div slot="after" class="page-container mt-16 lg:mt-24">
       <div class="reveal grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">

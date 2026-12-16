@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import OlMap from 'ol/Map';
 import View from 'ol/View';
 import VectorLayer from 'ol/layer/Vector';
@@ -10,6 +10,7 @@ import { defaults as defaultInteractions } from 'ol/interaction/defaults';
 import { fromLonLat, transformExtent } from 'ol/proj';
 
 import WebGLStreamlineLayer from '@/vendor/webgl-streamline-layer/WebglStreamlineLayer';
+import { bindShiftWheelZoom, MapControls } from './mapZoom';
 
 interface Props {
   base: string;
@@ -65,7 +66,6 @@ export default function StreamlineDemo({ base }: Props) {
       target,
       layers: [coastline, streamline],
       controls: [],
-      // 페이지 스크롤을 지도가 가로채지 않도록 휠 줌은 끄고 버튼으로만 줌한다.
       interactions: defaultInteractions({ mouseWheelZoom: false }),
       view: new View({
         center: HOME_CENTER,
@@ -79,6 +79,7 @@ export default function StreamlineDemo({ base }: Props) {
 
     mapRef.current = map;
     layerRef.current = streamline;
+    const unbindZoom = bindShiftWheelZoom(map);
 
     if (reduceMotion) {
       streamline.setAnimate(false);
@@ -99,6 +100,7 @@ export default function StreamlineDemo({ base }: Props) {
 
     return () => {
       window.clearInterval(poll);
+      unbindZoom();
       streamline.dispose();
       map.setTarget(undefined);
       map.dispose();
@@ -117,11 +119,6 @@ export default function StreamlineDemo({ base }: Props) {
     const next = !colored;
     if (layerRef.current) layerRef.current.isColor = next;
     setColored(next);
-  };
-
-  const zoomBy = (delta: number) => {
-    const view = mapRef.current?.getView();
-    view?.animate({ zoom: (view.getZoom() ?? HOME_ZOOM) + delta, duration: 250 });
   };
 
   const resetView = () => {
@@ -153,17 +150,7 @@ export default function StreamlineDemo({ base }: Props) {
         </button>
       </div>
 
-      <div className={'absolute right-4 bottom-4 flex flex-col gap-2'}>
-        <button type={'button'} onClick={() => zoomBy(1)} className={buttonClass} aria-label={'확대'}>
-          <Plus className={'size-4'} aria-hidden={true} />
-        </button>
-        <button type={'button'} onClick={() => zoomBy(-1)} className={buttonClass} aria-label={'축소'}>
-          <Minus className={'size-4'} aria-hidden={true} />
-        </button>
-        <button type={'button'} onClick={resetView} className={buttonClass} aria-label={'지도 위치 초기화'} title={'지도 위치 초기화'}>
-          <RotateCcw className={'size-4'} aria-hidden={true} />
-        </button>
-      </div>
+      <MapControls mapRef={mapRef} onReset={resetView} className={'absolute right-4 bottom-4'} />
     </div>
   );
 }

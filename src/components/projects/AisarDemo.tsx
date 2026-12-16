@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import OlMap from 'ol/Map';
 import View from 'ol/View';
 import Feature from 'ol/Feature';
@@ -13,6 +13,7 @@ import { boundingExtent } from 'ol/extent';
 import { fromLonLat } from 'ol/proj';
 
 import { bearingDeg, bearingLabel, boxOf, boxRing, boxSizeKm, distanceKm, heatGrid, interpolate, KM_PER_NM, offsetKm, parallelSweep, pathLengthKm, pathUntil, shareInside, simulateDrift, splitBox, type Box, type LonLat, type TargetClass } from './aisarDrift';
+import { bindShiftWheelZoom, MapControls } from './mapZoom';
 
 interface Props {
   base: string;
@@ -143,8 +144,10 @@ export default function AisarDemo({ base }: Props) {
     });
     mapRef.current = map;
     sceneRef.current = scene;
+    const unbindZoom = bindShiftWheelZoom(map);
     setReady(true);
     return () => {
+      unbindZoom();
       map.setTarget(undefined);
       map.dispose();
       mapRef.current = null;
@@ -202,11 +205,6 @@ export default function AisarDemo({ base }: Props) {
     setPlaying(!playing);
   };
 
-  const zoomBy = (delta: number) => {
-    const view = mapRef.current?.getView();
-    view?.animate({ zoom: (view.getZoom() ?? 10) + delta, duration: 250 });
-  };
-
   const iconButton = 'inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-line-on-inverse bg-surface-inverse-bold/80 text-content-on-inverse backdrop-blur-sm transition-colors hover:bg-surface-inverse-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring';
   const nextButton = 'mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-interactive-primary px-4 text-sm font-semibold text-content-interactive-inverse transition-colors hover:bg-interactive-primary-hovered focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring';
 
@@ -233,55 +231,47 @@ export default function AisarDemo({ base }: Props) {
         <div className={'relative order-1 h-104 lg:order-2 lg:h-auto'}>
           <div ref={targetRef} className={'absolute inset-0'} role={'application'} aria-label={'가상 해양 사고의 표류 예측과 수색 계획 지도. 드래그해서 이동할 수 있습니다.'} />
 
-          <div className={'absolute top-4 right-4 flex flex-col gap-2'}>
-            <button type={'button'} onClick={() => zoomBy(1)} className={iconButton} aria-label={'확대'}>
-              <Plus className={'size-4'} aria-hidden={true} />
-            </button>
-            <button type={'button'} onClick={() => zoomBy(-1)} className={iconButton} aria-label={'축소'}>
-              <Minus className={'size-4'} aria-hidden={true} />
-            </button>
-            <button type={'button'} onClick={() => fitStage(stage)} className={iconButton} aria-label={'지도 위치 초기화'} title={'지도 위치 초기화'}>
-              <RotateCcw className={'size-4'} aria-hidden={true} />
-            </button>
-          </div>
+          <div className={'pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-end gap-3'}>
+            <MapControls mapRef={mapRef} onReset={() => fitStage(stage)} />
 
-          {stage !== 1 && (
-            <div className={'absolute inset-x-4 bottom-4 flex flex-wrap items-center gap-3 rounded-xl border border-line-on-inverse bg-surface-inverse-bold/85 p-2.5 backdrop-blur-sm'}>
-              {stage === 3
-                ? <p className={'flex-1 px-1.5 text-sm text-content-on-inverse-secondary'}>{`${ clockAt(PLAN_HOUR) } 기준 예측으로 수립한 계획`}</p>
-                : (
-                  <>
-                    <button type={'button'} onClick={togglePlay} className={iconButton} aria-label={playing ? '일시정지' : '재생'}>
-                      {playing ? <Pause className={'size-4'} aria-hidden={true} /> : <Play className={'size-4'} aria-hidden={true} />}
+            {stage !== 1 && (
+              <div className={'pointer-events-auto flex w-full flex-wrap items-center gap-3 rounded-xl border border-line-on-inverse bg-surface-inverse-bold/85 p-2.5 backdrop-blur-sm'}>
+                {stage === 3
+                  ? <p className={'flex-1 px-1.5 text-sm text-content-on-inverse-secondary'}>{`${ clockAt(PLAN_HOUR) } 기준 예측으로 수립한 계획`}</p>
+                  : (
+                    <>
+                      <button type={'button'} onClick={togglePlay} className={iconButton} aria-label={playing ? '일시정지' : '재생'}>
+                        {playing ? <Pause className={'size-4'} aria-hidden={true} /> : <Play className={'size-4'} aria-hidden={true} />}
+                      </button>
+                      <label className={'flex min-w-48 flex-1 items-center gap-3 text-sm'}>
+                        <span className={'w-24 shrink-0 font-semibold tabular-nums'}>{clockAt(hour).replace('10월 ', '')}</span>
+                        <input
+                          type={'range'}
+                          min={0}
+                          max={stage === 2 ? SCENARIO.steps : plan.monitorEnd}
+                          step={stage === 2 ? 0.25 : 1 / 12}
+                          value={stage === 2 ? driftHour : monitorHour}
+                          onChange={(e) => {
+                            setPlaying(false);
+                            if (stage === 2) setDriftHour(Number(e.target.value));
+                            else setMonitorHour(Number(e.target.value));
+                          }}
+                          className={'w-full accent-brand-primary-light'}
+                          aria-label={stage === 2 ? '신고 후 경과 시간' : '수색 시작 후 경과 시간'}
+                        />
+                      </label>
+                    </>
+                  )}
+                <div className={'flex rounded-lg border border-line-on-inverse p-0.5 text-xs font-medium'} role={'group'} aria-label={'표류 예측 표시 방식'}>
+                  {(['particles', 'heat'] as ViewMode[]).map((mode) => (
+                    <button key={mode} type={'button'} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)} className={`h-8 rounded-md px-3 transition-colors ${ viewMode === mode ? 'bg-surface-inverse-bold text-content-on-inverse' : 'text-content-on-inverse-tertiary hover:text-content-on-inverse' }`}>
+                      {mode === 'particles' ? '입자' : '히트맵'}
                     </button>
-                    <label className={'flex min-w-48 flex-1 items-center gap-3 text-sm'}>
-                      <span className={'w-24 shrink-0 font-semibold tabular-nums'}>{clockAt(hour).replace('10월 ', '')}</span>
-                      <input
-                        type={'range'}
-                        min={0}
-                        max={stage === 2 ? SCENARIO.steps : plan.monitorEnd}
-                        step={stage === 2 ? 0.25 : 1 / 12}
-                        value={stage === 2 ? driftHour : monitorHour}
-                        onChange={(e) => {
-                          setPlaying(false);
-                          if (stage === 2) setDriftHour(Number(e.target.value));
-                          else setMonitorHour(Number(e.target.value));
-                        }}
-                        className={'w-full accent-brand-primary-light'}
-                        aria-label={stage === 2 ? '신고 후 경과 시간' : '수색 시작 후 경과 시간'}
-                      />
-                    </label>
-                  </>
-                )}
-              <div className={'flex rounded-lg border border-line-on-inverse p-0.5 text-xs font-medium'} role={'group'} aria-label={'표류 예측 표시 방식'}>
-                {(['particles', 'heat'] as ViewMode[]).map((mode) => (
-                  <button key={mode} type={'button'} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)} className={`h-8 rounded-md px-3 transition-colors ${ viewMode === mode ? 'bg-surface-inverse-bold text-content-on-inverse' : 'text-content-on-inverse-tertiary hover:text-content-on-inverse' }`}>
-                    {mode === 'particles' ? '입자' : '히트맵'}
-                  </button>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className={'order-2 border-t border-line-on-inverse p-5 lg:order-1 lg:overflow-y-auto lg:border-t-0 lg:border-r'}>

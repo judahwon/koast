@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import AquaTwin3D from './AquaTwin3D';
+import type { TwinTankInput, TwinTone } from './AquaTwin3D';
 
 type SensorKey = 'temp' | 'dox' | 'ph' | 'orp' | 'waterrate' | 'waterlevel';
 type Severity = 'critical' | 'major' | 'minor' | 'normal' | 'empty';
@@ -40,6 +42,10 @@ const SEVERITY: Record<Severity, { label: string; rank: number; dot: string; rin
   normal: { label: '정상', rank: 1, dot: 'bg-surface-success-bold', ring: 'ring-line-success' },
   empty: { label: '빈 수조', rank: 0, dot: 'bg-surface-disabled', ring: 'ring-line-on-inverse' },
 };
+
+// 빈 수조는 원본 현장처럼 물만 차 있고 뱀장어가 없다.
+const EMPTY_WATER_LEVEL = 0.6;
+const TWIN_TONE: Record<Severity, TwinTone> = { critical: 'CRITICAL', major: 'MAJOR', minor: 'MINOR', normal: 'NORMAL', empty: 'NORMAL' };
 
 const HISTORY = 40;
 const TICK_MS = 2000;
@@ -146,6 +152,15 @@ export default function AquaFarmDemo() {
   const selected = tanks.find((t) => t.id === selectedId) ?? tanks[0];
   const selectedIssues = issuesOf(selected);
   const selectedSeverity = severityOf(selected);
+
+  const twinTanks = useMemo<TwinTankInput[]>(() => tanks.map((t, i) => ({
+    name: t.id,
+    group: t.group,
+    tone: TWIN_TONE[severityOf(t)],
+    issues: issuesOf(t).map((issue) => issue.text),
+    waterLevel: t.empty ? EMPTY_WATER_LEVEL : t.values.waterlevel,
+    eels: t.empty ? 0 : 8 + (i % 5),
+  })), [tanks]);
 
   return (
     <div className={'overflow-hidden rounded-2xl bg-surface-inverse-bolder text-content-on-inverse'}>
@@ -261,6 +276,8 @@ export default function AquaFarmDemo() {
             )}
         </aside>
       </div>
+
+      <AquaTwin3D tanks={twinTanks} selectedName={selectedId} onSelect={setSelectedId} />
     </div>
   );
 }

@@ -9,6 +9,10 @@ import { LineString, Point } from 'ol/geom';
 import { Circle as CircleStyle, Fill, RegularShape, Stroke, Style, Text } from 'ol/style';
 import { defaults as defaultInteractions } from 'ol/interaction/defaults';
 import { fromLonLat } from 'ol/proj';
+import { bindShiftWheelZoom, MapControls } from './mapZoom';
+
+const HOME_CENTER = fromLonLat([127.6, 35.95]);
+const HOME_ZOOM = 6.9;
 
 interface Props {
   base: string;
@@ -180,7 +184,7 @@ export default function ImodDemo({ base }: Props) {
       ],
       controls: [],
       interactions: defaultInteractions({ mouseWheelZoom: false }),
-      view: new View({ center: fromLonLat([127.6, 35.95]), zoom: 6.9, minZoom: 5, maxZoom: 10 }),
+      view: new View({ center: HOME_CENTER, zoom: HOME_ZOOM, minZoom: 5, maxZoom: 10 }),
     });
     map.on('click', (e) => {
       const hit = map.forEachFeatureAtPixel(e.pixel, (f) => f.get('id') as string | undefined, { hitTolerance: 6 });
@@ -191,8 +195,10 @@ export default function ImodDemo({ base }: Props) {
     });
     mapRef.current = map;
     layersRef.current = { stations: stationSource, platforms, tracks };
+    const unbindZoom = bindShiftWheelZoom(map);
     setReady(true);
     return () => {
+      unbindZoom();
       map.setTarget(undefined);
       map.dispose();
       mapRef.current = null;
@@ -215,6 +221,8 @@ export default function ImodDemo({ base }: Props) {
       track?.getGeometry()?.setCoordinates(visible ? done.map((x) => fromLonLat(x)) : []);
     });
   }, [ready, stations, fields, progress, selectedId]);
+
+  const resetView = () => mapRef.current?.getView().animate({ center: HOME_CENTER, zoom: HOME_ZOOM, duration: 400 });
 
   const toggleField = (id: Field) => setFields((prev) => (prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]));
 
@@ -241,6 +249,7 @@ export default function ImodDemo({ base }: Props) {
       <div className={'grid lg:grid-cols-[1fr_20rem]'}>
         <div className={'relative h-104 lg:h-140'}>
           <div ref={targetRef} className={'absolute inset-0'} role={'application'} aria-label={'관측소와 이동 관측 플랫폼 위치 지도. 표시를 누르면 상세 정보가 나옵니다.'} />
+          <MapControls mapRef={mapRef} onReset={resetView} className={'absolute right-4 bottom-4'} />
         </div>
         <aside className={'space-y-6 border-t border-line-on-inverse p-5 lg:border-t-0 lg:border-l'}>
           <div className={'flex items-center gap-4'}>
