@@ -118,9 +118,9 @@ Tailwind 는 `box-sizing: border-box` 라 콘텐츠 폭이 1440 이 아니라 14
 |---|---|---|
 | 텍스트/아이콘 | `text-content-` | `primary` `secondary` `tertiary` `brand` `disabled` `info` `warning` `success` `danger` `info-bold` `warning-bold` `success-bold` `danger-bold` `on-inverse` `on-inverse-secondary` `on-inverse-tertiary` |
 | 텍스트(인터랙션) | `text-content-interactive-` | `primary` `primary-hovered` `primary-pressed` `secondary` `secondary-hovered` `secondary-pressed` `selected` `visited` `inverse` |
-| 배경(정적) | `bg-surface-` | `primary` `secondary` `tertiary` `subtle` `card` `brand` `disabled` `info-subtle` `info-bold` `warning-subtle` `warning-bold` `success-subtle` `success-bold` `danger-subtle` `danger-bold` `inverse-bold` `inverse-bolder` |
-| 배경(인터랙션) | `bg-interactive-` | `primary` `primary-hovered` `primary-pressed` `secondary` `secondary-hovered` `secondary-pressed` `selected` `selected-hovered` `selected-pressed` `danger` `danger-hovered` `danger-pressed` |
-| 보더/아웃라인 | `border-line-` `outline-line-` `ring-line-` | `primary` `secondary` `tertiary` `focus-ring` `disabled` `info-subtle` `info` `warning-subtle` `warning` `success-subtle` `success` `danger-subtle` `danger` `on-inverse` |
+| 배경(정적) | `bg-surface-` | `primary` `secondary` `tertiary` `subtle` `card` `brand` `disabled` `brand-on-inverse` `info-subtle` `info-bold` `warning-subtle` `warning-bold` `success-subtle` `success-bold` `danger-subtle` `danger-bold` `inverse-bold` `inverse-bolder` |
+| 배경(인터랙션) | `bg-interactive-` | `primary` `primary-hovered` `primary-pressed` `secondary` `secondary-hovered` `secondary-pressed` `selected` `selected-hovered` `selected-pressed` `danger` `danger-hovered` `danger-pressed` `on-inverse-hovered` `on-inverse-pressed` |
+| 보더/아웃라인 | `border-line-` `outline-line-` `ring-line-` | `primary` `secondary` `tertiary` `focus-ring` `focus-ring-on-inverse` `disabled` `info-subtle` `info` `warning-subtle` `warning` `success-subtle` `success` `danger-subtle` `danger` `on-inverse` `on-inverse-bold` |
 
 `-bold` 는 채도 높은 강조(배지 배경 등), `-subtle` 은 옅은 배경, `on-inverse-*` 는 어두운 면
 (푸터·사진 오버레이) 위의 반전색이다. `surface-subtle`(`#F4F9FD`)은 옅은 섹션 배경,
@@ -155,7 +155,7 @@ Tailwind 는 `box-sizing: border-box` 라 콘텐츠 폭이 1440 이 아니라 14
 `.tsx` 는 상태가 필요한 곳에만 쓴다 — `Navigation`(모바일 메뉴), `SolutionsAccordion`(홈 가로 아코디언),
 `ContactForm`, `ApplicationForm`, 그리고 `src/components/projects/*Demo.tsx`(프로젝트 상세의 목데이터 데모, `client:visible`).
 데모는 `src/data/projects.ts` 의 `id` 로 `src/pages/projects/[id].astro` 에서 골라 붙이고, 데이터 파일은 `public/demo/` 에 둔다.
-OpenLayers(`ol`)는 데모에서만 불러오므로 홈 번들에는 들어가지 않는다.
+OpenLayers(`ol`)는 데모에서만 불러온다. 홈은 Stats 섹션의 `StreamlineDemo` 하나만 `client:visible` 로 늦게 불러온다.
 나머지는 전부 `.astro`. 새 컴포넌트는 기본적으로 `.astro` 로 만들고, 클라이언트 상태가 꼭 필요할 때만
 `.tsx` + `client:load` 를 쓴다.
 

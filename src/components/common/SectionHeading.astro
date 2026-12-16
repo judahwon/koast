@@ -4,27 +4,32 @@ interface Props {
   title: string;
   subtitle?: string;
   align?: 'left' | 'center';
+  tone?: 'light' | 'inverse';
   as?: 'h1' | 'h2';
   class?: string;
 }
 
-const { eyebrow, title, subtitle, align = 'center', as = 'h2', class: className = '' } = Astro.props;
+const { eyebrow, title, subtitle, align = 'left', tone = 'light', as = 'h2', class: className = '' } = Astro.props;
 const isCenter = align === 'center';
+const isInverse = tone === 'inverse';
 const rootClass = isCenter ? 'text-center' : 'text-left';
-const subtitleClass = isCenter ? 'mx-auto max-w-3xl text-xl text-pretty text-content-secondary' : 'max-w-4xl text-xl text-pretty text-content-secondary';
+const widthClass = isCenter ? 'mx-auto max-w-3xl' : 'max-w-4xl';
+const eyebrowColor = isInverse ? 'text-content-on-inverse-secondary' : 'text-content-secondary';
+const titleColor = isInverse ? 'text-content-on-inverse' : 'text-content-primary';
+const subtitleColor = isInverse ? 'text-content-on-inverse-secondary' : 'text-content-secondary';
 // 페이지 최상단 섹션은 as="h1" 을 줘야 문서에 h1 이 하나 생긴다.
 const Heading = as;
 ---
 
 <div class={`${ rootClass } ${ className }`}>
   {eyebrow && (
-    <p class="text-xl font-semibold tracking-wide text-content-secondary">{eyebrow}</p>
+    <p class={`text-xl font-semibold tracking-wide ${ eyebrowColor }`}>{eyebrow}</p>
   )}
-  <Heading class="mt-3 text-2xl leading-snug font-bold tracking-tight text-balance text-content-primary sm:text-3xl lg:text-[2.5rem]">
+  <Heading class={`mt-3 text-3xl leading-tight font-bold tracking-tight text-balance whitespace-pre-line first:mt-0 sm:text-4xl lg:text-5xl ${ widthClass } ${ titleColor }`}>
     {title}
   </Heading>
   {subtitle && (
-    <p class={`mt-5 ${ subtitleClass }`}>
+    <p class={`mt-5 text-xl text-pretty ${ widthClass } ${ subtitleColor }`}>
       {subtitle}
     </p>
   )}

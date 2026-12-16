@@ -1,29 +1,57 @@
 ---
-import { getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import SectionHeading from '@/components/common/SectionHeading.astro';
-import SolutionsAccordion, { type AccordionSolution } from '@/components/home/SolutionsAccordion';
 import { HOME_SOLUTIONS } from '@/data/home';
 import { SITE } from '@/utils/constants';
 
-const solutions: AccordionSolution[] = await Promise.all(HOME_SOLUTIONS.map(async (solution) => {
-  const image = await getImage({ src: solution.photo, width: 1600, widths: [640, 1024, 1600] });
-  return {
-    ...solution,
-    photo: { src: image.src, srcSet: image.srcSet.attribute, width: solution.photo.width, height: solution.photo.height },
-  };
-}));
+// 큰 카드와 작은 카드가 줄마다 엇갈리게 7:5, 5:7 로 놓는다.
+const SPANS = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7'];
 ---
 
-<section id="solutions" class="scroll-mt-16 bg-surface-primary py-44 lg:py-56">
-  <div class="page-container reveal">
+<section id="solutions" class="scroll-mt-16 bg-surface-subtle py-24 lg:py-32">
+  <div class="page-container">
     <SectionHeading
-      align="center"
+      class="reveal"
       eyebrow="Solutions"
-      title="분야별 맞춤 솔루션으로 더 나은 의사결정을 지원합니다"
+      title={'분야별 맞춤 솔루션으로\n더 나은 의사결정을 지원합니다'}
     />
-  </div>
 
-  <div class="page-container mt-10 lg:mt-14">
-    <SolutionsAccordion solutions={solutions} base={SITE.base} client:visible />
+    <ul class="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-12">
+      {HOME_SOLUTIONS.map((solution, index) => {
+        const title = solution.title.join(' ');
+        const isWide = SPANS[index % SPANS.length] === 'lg:col-span-7';
+
+        return (
+          <li class={`reveal ${ SPANS[index % SPANS.length] }`}>
+            <a
+              href={`${ SITE.base }${ solution.href }`}
+              class="group flex h-full flex-col overflow-hidden rounded-3xl border border-line-secondary bg-surface-card pt-8 pl-8 transition-[border-color] hover:border-line-info focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring lg:pt-10 lg:pl-10"
+            >
+              <div class="pr-8 lg:pr-10">
+                <p class="text-sm font-semibold tracking-wide text-content-brand">{solution.code}</p>
+                <h3 class="mt-2 text-2xl leading-snug font-bold tracking-tight text-content-primary lg:text-3xl">{title}</h3>
+                <p class="mt-3 text-base text-content-secondary">{solution.features.map((feature) => feature.title).join(' · ')}</p>
+                <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-content-interactive-primary">
+                  자세히 보기 <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+
+              <div class="mt-auto pt-8 lg:pt-10">
+                <div class="h-64 overflow-hidden rounded-tl-xl border-t border-l border-line-secondary shadow-lg transition-transform duration-500 ease-out motion-safe:translate-y-3 motion-safe:group-hover:translate-y-0 sm:h-64">
+                  <Image
+                    src={solution.photo}
+                    alt={`${ title } 데모 화면`}
+                    widths={[640, 960, 1329]}
+                    sizes={isWide ? '(min-width: 1024px) 760px, 100vw' : '(min-width: 1024px) 560px, 100vw'}
+                    loading="lazy"
+                    class="size-full object-cover object-top-left"
+                  />
+                </div>
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
   </div>
 </section>

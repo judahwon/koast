@@ -1,15 +1,18 @@
 ---
 interface Props {
   href?: string;
-  variant?: 'primary' | 'secondary' | 'outline';
+  variant?: 'primary' | 'secondary' | 'outline' | 'outline-inverse';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   shape?: 'default' | 'pill';
+  onInverse?: boolean;
   class?: string;
 }
 
-const { href, variant = 'primary', size = 'md', shape = 'default', class: className = '' } = Astro.props;
+const { href, variant = 'primary', size = 'md', shape = 'default', onInverse = false, class: className = '' } = Astro.props;
 
-const baseClass = 'inline-flex items-center justify-center gap-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring';
+const baseClass = 'inline-flex items-center justify-center gap-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
+
+const focusClass = onInverse ? 'focus-visible:outline-line-focus-ring-on-inverse' : 'focus-visible:outline-line-focus-ring';
 
 const shapeClass = shape === 'pill' ? 'rounded-full' : 'rounded-lg';
 
@@ -24,9 +27,10 @@ const variantClass = {
   primary: 'bg-interactive-primary text-content-interactive-inverse hover:bg-interactive-primary-hovered active:bg-interactive-primary-pressed',
   secondary: 'bg-interactive-selected text-content-interactive-primary hover:bg-interactive-selected-hovered active:bg-interactive-selected-pressed',
   outline: 'border border-line-info text-content-brand hover:bg-interactive-selected active:bg-interactive-selected-pressed',
+  'outline-inverse': 'border border-line-on-inverse-bold text-content-on-inverse hover:bg-interactive-on-inverse-hovered active:bg-interactive-on-inverse-pressed',
 }[variant];
 
-const classes = `${ baseClass } ${ shapeClass } ${ sizeClass } ${ variantClass } ${ className }`;
+const classes = `${ baseClass } ${ focusClass } ${ shapeClass } ${ sizeClass } ${ variantClass } ${ className }`;
 const Tag = href ? 'a' : 'button';
 ---
 

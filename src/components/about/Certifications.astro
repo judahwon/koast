@@ -1,38 +1,36 @@
 ---
 import SectionHeading from '@/components/common/SectionHeading.astro';
-import Card from '@/components/common/Card.astro';
+import SectionSplit from '@/components/common/SectionSplit.astro';
 import { CERTIFICATIONS, CAPABILITIES } from '@/data/company';
 ---
 
-<section class="bg-surface-subtle">
-  <div class="page-container py-20 lg:py-28">
-    <SectionHeading class="reveal" eyebrow="Certifications" title="인증·등록과 보유 역량" subtitle="공공·연구기관 사업 수행에 필요한 자격을 갖추고 전 과정을 자체 인력으로 소화합니다." />
+<SectionSplit label="Certifications">
+  <SectionHeading class="reveal" title="공공 사업 수행에 필요한 자격과 역량을 갖췄습니다" subtitle="소프트웨어 개발부터 시스템 운영까지 전 과정을 자체 인력으로 소화합니다." />
 
-    <div class="reveal mt-14 grid gap-6 lg:mt-16 lg:grid-cols-2">
-      <Card padding="lg" class="h-full">
-        <h3 class="text-lg font-bold text-content-primary">인증·등록</h3>
-        <div class="mt-5 flex flex-wrap gap-2">
-          {
-            CERTIFICATIONS.map((cert) => (
-              <span class="rounded-full bg-surface-card px-4 py-2 text-sm font-medium text-content-interactive-primary">{cert}</span>
-            ))
-          }
-        </div>
-      </Card>
+  <div class="reveal mt-12 grid gap-12 lg:mt-16 lg:grid-cols-2">
+    <div class="border-t border-line-secondary pt-6">
+      <h3 class="text-lg font-bold text-content-primary">인증·등록</h3>
+      <div class="mt-5 flex flex-wrap gap-2">
+        {
+          CERTIFICATIONS.map((cert) => (
+            <span class="rounded-full bg-surface-card px-4 py-2 text-sm font-medium text-content-interactive-primary">{cert}</span>
+          ))
+        }
+      </div>
+    </div>
 
-      <Card padding="lg" class="h-full">
-        <h3 class="text-lg font-bold text-content-primary">조직·역량</h3>
-        <ul class="mt-5 grid gap-3 sm:grid-cols-2">
-          {
-            CAPABILITIES.map((cap) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-surface-brand" />
-                <span class="text-base text-content-secondary">{cap}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </Card>
+    <div class="border-t border-line-secondary pt-6">
+      <h3 class="text-lg font-bold text-content-primary">조직·역량</h3>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+        {
+          CAPABILITIES.map((cap) => (
+            <li class="flex items-start gap-3">
+              <span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-surface-brand" />
+              <span class="text-base text-content-secondary">{cap}</span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
-</section>
+</SectionSplit>

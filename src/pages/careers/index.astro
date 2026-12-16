@@ -2,19 +2,19 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import PageHero from '@/components/common/PageHero.astro';
 import SectionHeading from '@/components/common/SectionHeading.astro';
-import Card from '@/components/common/Card.astro';
+import SectionSplit from '@/components/common/SectionSplit.astro';
 import Icon from '@/components/common/Icon.astro';
 import JobCard from '@/components/careers/JobCard.astro';
 import CandidateCards from '@/components/careers/CandidateCards.astro';
 import { getCollection } from 'astro:content';
-import { IDEAL_CANDIDATE, WORK_CULTURE, BENEFITS, HIRING_PROCESS } from '@/data/careers';
+import { IDEAL_CANDIDATE, WORK_CULTURE, BENEFITS, HIRING_PROCESS, CAREERS_FAQ } from '@/data/careers';
 import heroCareers from '@/assets/images/careers/hero-careers.png';
 
 const jobs = (await getCollection('jobs'))
   .filter((job) => job.data.isActive)
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
 
-const iconTileClass = 'grid size-12 shrink-0 place-items-center rounded-xl bg-surface-primary text-content-brand';
+const positionsTitle = jobs.length > 0 ? `${ jobs.length }개 직무를 채용하고 있습니다` : '지금은 모집 중인 포지션이 없습니다';
 ---
 
 <PageLayout title="채용" description="한국해양기상기술과 함께할 인재를 찾습니다.">
@@ -29,115 +29,153 @@ const iconTileClass = 'grid size-12 shrink-0 place-items-center rounded-xl bg-su
         eyebrow="Who We Look For"
         title="이런 분과 함께하고 싶습니다"
         subtitle="도메인과 기술 중 어느 한쪽만으로는 풀 수 없는 문제를 함께 다룰 동료를 찾습니다."
-        align="left"
         class="reveal"
       />
       <CandidateCards items={IDEAL_CANDIDATE} />
     </div>
   </section>
 
-  <section id="positions" class="scroll-mt-16 bg-surface-subtle">
-    <div class="page-container py-20">
-      <SectionHeading
-        eyebrow="Open Positions"
-        title="모집 중인 포지션"
-        subtitle="현재 채용 중인 직무를 확인하세요."
-        class="reveal"
-      />
-      {jobs.length > 0 ? (
-        <div class="reveal mt-12 grid gap-6">
-          {jobs.map((job) => (
-            <JobCard
-              title={job.data.title}
-              department={job.data.department}
-              location={job.data.location}
-              type={job.data.type}
-              experience={job.data.experience}
-              slug={job.id}
-            />
-          ))}
-        </div>
-      ) : (
-        <div class="mt-12 rounded-2xl border border-line-secondary bg-surface-primary py-20 text-center text-content-tertiary">
-          <p>현재 모집 중인 포지션이 없습니다.</p>
-        </div>
-      )}
-    </div>
-  </section>
-
-  <section class="bg-surface-primary">
-    <div class="page-container py-20">
-      <SectionHeading
-        eyebrow="Life at KOAST"
-        title="일하는 방식과 근무환경"
-        subtitle="연구개발과 실무 프로젝트가 이어지는 구조 안에서, 현장 데이터와 운영 시스템을 직접 다룹니다."
-        align="left"
-        class="reveal"
-      />
-      <div class="reveal mt-12 grid gap-6 lg:grid-cols-2">
-        <Card variant="filled" class="h-full">
-          <div class="flex items-center gap-4">
-            <span class={iconTileClass}>
-              <Icon name="Workflow" class="size-6" />
-            </span>
-            <h3 class="text-xl font-bold text-content-primary">일하는 방식</h3>
-          </div>
-          <ul class="mt-6 space-y-3">
-            {WORK_CULTURE.map((item) => (
-              <li class="flex items-start gap-3">
-                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-primary text-content-brand">
-                  <Icon name={item.icon} class="size-4" />
-                </span>
-                <span class="pt-1 leading-relaxed text-content-secondary">{item.text}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card variant="filled" class="h-full">
-          <div class="flex items-center gap-4">
-            <span class={iconTileClass}>
-              <Icon name="Heart" class="size-6" />
-            </span>
-            <h3 class="text-xl font-bold text-content-primary">복지·근무환경</h3>
-          </div>
-          <ul class="mt-6 grid gap-3 sm:grid-cols-2">
-            {BENEFITS.map((item) => (
-              <li class="flex items-center gap-3 rounded-xl border border-line-info-subtle bg-surface-primary px-4 py-3">
-                <Icon name={item.icon} class="size-5 shrink-0 text-content-brand" />
-                <span class="text-sm font-medium text-content-primary">{item.label}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
-    </div>
-  </section>
-
-  <section class="bg-surface-subtle">
-    <div class="page-container py-20">
-      <SectionHeading
-        eyebrow="Hiring Process"
-        title="채용 프로세스"
-        subtitle="지원서 접수부터 합류까지 네 단계로 진행됩니다."
-        class="reveal"
-      />
-      <div class="reveal mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {HIRING_PROCESS.map((item, i) => (
-          <div class="relative h-full rounded-2xl border border-line-secondary bg-surface-primary p-6">
-            <div class="flex items-center justify-between gap-3">
-              <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-surface-card text-content-brand">
-                <Icon name={item.icon} class="size-6" />
-              </span>
-              <span class="text-2xl font-bold text-content-interactive-primary">{item.step}</span>
-            </div>
-            <h3 class="mt-5 text-lg font-bold text-content-primary">{item.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-content-secondary">{item.description}</p>
-            {i < HIRING_PROCESS.length - 1 && (
-              <span class="absolute top-1/2 -right-6 hidden w-6 border-t border-dashed border-line-primary lg:block" aria-hidden="true" />
-            )}
-          </div>
+  <SectionSplit id="positions" label="Open Positions">
+    <SectionHeading
+      title={positionsTitle}
+      subtitle="현재 채용 중인 직무를 확인하세요."
+      class="reveal"
+    />
+    {jobs.length > 0 ? (
+      <div class="reveal mt-12 grid gap-6">
+        {jobs.map((job) => (
+          <JobCard
+            title={job.data.title}
+            department={job.data.department}
+            location={job.data.location}
+            type={job.data.type}
+            experience={job.data.experience}
+            slug={job.id}
+          />
         ))}
       </div>
+    ) : (
+      <div class="mt-12 border-t border-line-secondary py-12 text-content-tertiary">
+        <p>현재 모집 중인 포지션이 없습니다.</p>
+      </div>
+    )}
+  </SectionSplit>
+
+  <SectionSplit label="Life at KOAST">
+    <SectionHeading
+      title="도메인 전문가와 개발자가 함께 문제를 풉니다"
+      subtitle="연구개발과 실무 프로젝트가 이어지는 구조 안에서, 현장 데이터와 운영 시스템을 직접 다룹니다."
+      class="reveal"
+    />
+    <div class="reveal mt-12 border-t border-line-secondary pt-6 lg:mt-16">
+      <h3 class="text-xl font-bold text-content-primary">일하는 방식</h3>
+      <ul class="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        {WORK_CULTURE.map((item) => (
+          <li class="flex items-start gap-3">
+            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-card text-content-brand">
+              <Icon name={item.icon} class="size-4" />
+            </span>
+            <span class="pt-1 leading-relaxed text-content-secondary">{item.text}</span>
+          </li>
+        ))}
+      </ul>
     </div>
-  </section>
+    <div class="reveal mt-14 border-t border-line-secondary pt-6">
+      <h3 class="text-xl font-bold text-content-primary">복지·근무환경</h3>
+      <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+        {BENEFITS.map((item) => (
+          <li class="flex flex-col items-center rounded-2xl border border-line-secondary bg-surface-primary px-4 py-8 text-center">
+            <span class="grid size-16 place-items-center rounded-full border border-line-secondary text-content-brand">
+              <Icon name={item.icon} class="size-7" strokeWidth={1.4} />
+            </span>
+            <span class="mt-5 text-base leading-snug font-semibold break-keep text-content-primary">{item.label}</span>
+            {item.note && <span class="mt-1 text-sm text-content-secondary">({item.note})</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </SectionSplit>
+
+  <SectionSplit label="Hiring Process">
+    <SectionHeading
+      title="서류 검토와 실무 면접을 거쳐 합류합니다"
+      subtitle="지원서 접수부터 합류까지 네 단계로 진행됩니다."
+      class="reveal"
+    />
+    <ol class="reveal mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+      {HIRING_PROCESS.map((item) => (
+        <li class="border-t border-line-primary pt-6">
+          <div class="flex items-center justify-between gap-3">
+            <Icon name={item.icon} class="size-6 text-content-brand" />
+            <span class="text-2xl font-bold text-content-interactive-primary">{item.step}</span>
+          </div>
+          <h3 class="mt-5 text-lg font-bold text-content-primary">{item.title}</h3>
+          <p class="mt-2 text-base leading-relaxed text-content-secondary">{item.description}</p>
+          {item.duration && (
+            <p class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-surface-card px-3 py-1 text-xs font-semibold text-content-brand">
+              <Icon name="Clock" class="size-3.5" />
+              {item.duration}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  </SectionSplit>
+
+  <SectionSplit label="FAQ">
+    <SectionHeading
+      title="지원 전에 자주 묻는 질문에 답합니다"
+      class="reveal"
+    />
+    <div class="reveal mt-12 divide-y divide-line-secondary border-y border-line-secondary lg:mt-16">
+      {CAREERS_FAQ.map((item) => (
+        <details class="group" data-faq>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 rounded-md py-6 text-left text-lg font-bold text-content-primary transition-colors hover:text-content-interactive-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring [&::-webkit-details-marker]:hidden">
+            {item.question}
+            <Icon name="ChevronDown" class="size-5 shrink-0 text-content-tertiary transition-transform duration-300 group-data-expanded:rotate-180" strokeWidth={2} />
+          </summary>
+          <div class="overflow-hidden" data-faq-body>
+            <p class="pr-11 pb-6 leading-relaxed text-content-secondary">{item.answer}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </SectionSplit>
 </PageLayout>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll('[data-faq]').forEach((details) => {
+    const summary = details.querySelector('summary');
+    const body = details.querySelector('[data-faq-body]');
+    if (!summary || !body) return;
+
+    let animation = null;
+
+    const run = (expand) => {
+      details.toggleAttribute('data-expanded', expand);
+      if (reduceMotion.matches) {
+        details.open = expand;
+        return;
+      }
+      const from = details.open ? body.getBoundingClientRect().height : 0;
+      animation?.cancel();
+      if (expand) details.open = true;
+      const to = expand ? body.scrollHeight : 0;
+      animation = body.animate(
+        { height: [`${ expand && !from ? 0 : from }px`, `${ to }px`], opacity: [expand ? 0 : 1, expand ? 1 : 0] },
+        { duration: 300, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+      );
+      animation.onfinish = () => {
+        if (!expand) details.open = false;
+        animation = null;
+      };
+    };
+
+    summary.addEventListener('click', (event) => {
+      event.preventDefault();
+      run(!details.hasAttribute('data-expanded'));
+    });
+  });
+</script>

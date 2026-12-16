@@ -4,8 +4,8 @@ import Icon from '@/components/common/Icon.astro';
 import { SITE } from '@/utils/constants';
 ---
 
-<section id="contact" class="relative scroll-mt-16 overflow-hidden">
-  <div class="cta-bg absolute inset-0" aria-hidden="true">
+<section id="contact" class="relative scroll-mt-16 overflow-hidden bg-surface-inverse-bolder">
+  <div class="absolute inset-0 opacity-40" aria-hidden="true">
     <svg class="size-full" viewBox="0 0 1920 275" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="ctaWaveA">
@@ -43,24 +43,13 @@ import { SITE } from '@/utils/constants';
 
   <div class="page-container reveal relative flex min-h-[275px] flex-col items-start justify-center gap-8 py-36 md:flex-row md:items-center md:justify-between md:gap-10 lg:py-44">
     <div class="w-full md:w-auto">
-      <p class="text-xl font-semibold tracking-wide text-content-secondary">Contact Us</p>
-      <h2 class="mt-2.5 text-2xl font-bold tracking-tight text-content-primary sm:text-3xl lg:text-[2.375rem] lg:leading-tight">도입부터 운영까지 KOAST가 함께합니다.</h2>
+      <p class="text-xl font-semibold tracking-wide text-content-on-inverse-secondary">Contact Us</p>
+      <h2 class="mt-2.5 text-2xl font-bold tracking-tight text-content-on-inverse sm:text-3xl lg:text-[2.375rem] lg:leading-tight">도입부터 운영까지 KOAST가 함께합니다.</h2>
     </div>
-    <Button href={`${ SITE.base }/contact`} variant="primary" shape="pill" size="xl" class="shrink-0">
+    <Button href={`${ SITE.base }/contact`} variant="primary" shape="pill" size="xl" class="shrink-0" onInverse>
       전문가에게 문의하기
       <Icon name="ChevronRight" class="size-4" strokeWidth={2.5} />
     </Button>
   </div>
 </section>
 
-<style>
-  /* 목업의 그라디언트/웨이브 배경 에셋이 없어 일러스트 색은 hex 로 직접 재현한다. */
-  /* 밝은 구간이 38% 까지 가야 하는 이유: eyebrow 는 컨테이너 좌측에 붙어 있고 폭이 88px 로 고정이라,
-     뷰포트가 좁을수록(320px 에서 35%) 넓을수록(3840px 에서 33.5%) 그 오른쪽 끝의 퍼센트 위치가 커진다.
-     스톱을 25% 에 두면 그 바깥에서 대비가 4.5:1 밑으로 떨어진다. */
-  .cta-bg {
-    background:
-      radial-gradient(90% 175% at 4% 128%, rgb(255 255 255 / 46%), rgb(255 255 255 / 0%) 62%),
-      linear-gradient(90deg, #f4fbff 0%, #eef7fe 38%, #c6e6f9 58%, #b5dff8 79%, #addcf7 100%);
-  }
-</style>

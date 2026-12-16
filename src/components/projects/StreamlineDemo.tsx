@@ -14,6 +14,8 @@ import { bindShiftWheelZoom, MapControls } from './mapZoom';
 
 interface Props {
   base: string;
+  fill?: boolean;
+  defaultColored?: boolean;
 }
 
 type Status = 'loading' | 'ready' | 'unsupported' | 'error';
@@ -24,13 +26,13 @@ const HOME_ZOOM = 6.4;
 
 const isSupported = () => typeof DecompressionStream !== 'undefined' && !!document.createElement('canvas').getContext('webgl2');
 
-export default function StreamlineDemo({ base }: Props) {
+export default function StreamlineDemo({ base, fill = false, defaultColored = false }: Props) {
   const targetRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<OlMap | null>(null);
   const layerRef = useRef<WebGLStreamlineLayer | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [playing, setPlaying] = useState(true);
-  const [colored, setColored] = useState(false);
+  const [colored, setColored] = useState(defaultColored);
 
   useEffect(() => {
     const target = targetRef.current;
@@ -79,6 +81,7 @@ export default function StreamlineDemo({ base }: Props) {
 
     mapRef.current = map;
     layerRef.current = streamline;
+    streamline.isColor = defaultColored;
     const unbindZoom = bindShiftWheelZoom(map);
 
     if (reduceMotion) {
@@ -107,7 +110,7 @@ export default function StreamlineDemo({ base }: Props) {
       mapRef.current = null;
       layerRef.current = null;
     };
-  }, [base]);
+  }, [base, defaultColored]);
 
   const togglePlay = () => {
     const next = !playing;
@@ -128,7 +131,7 @@ export default function StreamlineDemo({ base }: Props) {
   const buttonClass = 'inline-flex size-10 items-center justify-center rounded-lg border border-line-on-inverse bg-surface-inverse-bold/80 text-content-on-inverse backdrop-blur-sm transition-colors hover:bg-surface-inverse-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring';
 
   return (
-    <div className={'relative isolate h-[min(72vh,45rem)] min-h-105 overflow-hidden rounded-2xl bg-surface-inverse-bolder'}>
+    <div className={`isolate overflow-hidden rounded-2xl bg-surface-inverse-bolder ${ fill ? 'absolute inset-0' : 'relative h-[min(72vh,45rem)] min-h-105' }`}>
       <div ref={targetRef} className={'absolute inset-0'} aria-label={'한반도 주변 해역 표층 유속 흐름선 지도. 드래그해서 이동할 수 있습니다.'} role={'application'} />
 
       {status !== 'ready' && (

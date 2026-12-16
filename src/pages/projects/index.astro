@@ -2,10 +2,9 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import PageHero from '@/components/common/PageHero.astro';
 import Icon from '@/components/common/Icon.astro';
+import ProjectCard from '@/components/projects/ProjectCard.astro';
 import { PROJECTS } from '@/data/projects';
 import { AREAS, type Area } from '@/data/areas';
-import { SITE } from '@/utils/constants';
-import { stripEmphasis } from '@/utils/emphasis';
 import heroProjects from '@/assets/images/home/hero-wave.png';
 
 const countByArea = (id: Area['id']) => PROJECTS.filter((project) => project.areas.includes(id)).length;
@@ -15,21 +14,21 @@ const countByArea = (id: Area['id']) => PROJECTS.filter((project) => project.are
   <PageHero image={heroProjects} position="lower">
     프로젝트와 데모
     <div slot="after" class="page-container reveal mt-5">
-      <p class="mx-auto max-w-2xl text-base leading-relaxed text-balance text-content-secondary lg:text-lg">수행한 프로젝트의 핵심 화면을 공개 가능한 샘플 데이터로 다시 구성했습니다. 데모는 직접 조작해 볼 수 있습니다.</p>
+      <p class="max-w-2xl text-base leading-relaxed text-balance text-content-secondary lg:text-lg">수행한 프로젝트의 핵심 화면을 공개 가능한 샘플 데이터로 다시 구성했습니다. 데모는 직접 조작해 볼 수 있습니다.</p>
     </div>
   </PageHero>
 
   <section class="bg-surface-subtle" aria-labelledby="areas-title">
     <div class="page-container py-14 lg:py-16">
       <h2 id="areas-title" class="text-lg font-bold text-content-primary">사업 분야</h2>
-      <div class="reveal mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="사업 분야로 프로젝트 거르기">
+      <div class="reveal mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="사업 분야로 프로젝트 거르기">
         {
           AREAS.map((area) => (
             <button
               type="button"
               data-area-filter={area.id}
               aria-pressed="false"
-              class="group flex items-center gap-4 rounded-2xl border border-line-secondary bg-surface-primary px-5 py-4 text-left transition-[border-color,box-shadow] hover:border-line-info hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring aria-pressed:border-line-info aria-pressed:bg-interactive-selected"
+              class="group flex min-w-0 items-center gap-4 rounded-2xl border border-line-secondary bg-surface-primary px-5 py-4 text-left transition-[border-color,box-shadow] hover:border-line-info hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring aria-pressed:border-line-info aria-pressed:bg-interactive-selected"
             >
               <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-card text-content-brand">
                 <Icon name={area.icon} class="size-5" />
@@ -59,20 +58,7 @@ const countByArea = (id: Area['id']) => PROJECTS.filter((project) => project.are
         {
           PROJECTS.map((project) => (
             <li data-project-areas={project.areas.join(' ')}>
-              <a
-                href={`${ SITE.base }/projects/${ project.id }`}
-                class="group flex h-full flex-col rounded-2xl border border-line-secondary bg-surface-primary p-7 transition-[border-color,box-shadow] hover:border-line-info hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring"
-              >
-                <div class="flex items-center justify-between gap-3">
-                  <span class="text-sm font-semibold text-content-brand">{project.category}</span>
-                  {project.demo && <span class="rounded-full bg-surface-info-subtle px-2.5 py-0.5 text-xs font-bold tracking-wider text-content-info-bold uppercase">Demo</span>}
-                </div>
-                <h3 class="mt-4 text-xl font-bold text-content-primary">{project.title}</h3>
-                <p class="mt-3 flex-1 leading-relaxed text-content-secondary">{stripEmphasis(project.summary)}</p>
-                <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-content-brand">
-                  자세히 보기 <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
-                </span>
-              </a>
+              <ProjectCard project={project} />
             </li>
           ))
         }

@@ -1,8 +1,24 @@
+import type { ImageMetadata } from 'astro';
 import type { Area } from '@/data/areas';
+import demoStreamline from '@/assets/images/demo/demo-streamline.webp';
+import demoIuuEm from '@/assets/images/demo/demo-iuu-em.webp';
+import demoNaraeWeather from '@/assets/images/demo/demo-narae-weather.webp';
+import demoOceanDigitalTwin from '@/assets/images/demo/demo-ocean-digital-twin.webp';
+import demoMarineWeather from '@/assets/images/demo/demo-marine-weather.webp';
+import demoAisar from '@/assets/images/demo/demo-aisar.webp';
+import demoAquaFarm from '@/assets/images/demo/demo-aqua-farm.webp';
+import demoNimsImod from '@/assets/images/demo/demo-nims-imod.webp';
+import demoMarinePollution from '@/assets/images/demo/demo-marine-pollution.webp';
+import demoForestFireFuel from '@/assets/images/demo/demo-forest-fire-fuel.webp';
 
 export interface ProjectFeature {
   title: string;
   description: string;
+}
+
+export interface ProjectStat {
+  value: string;
+  label: string;
 }
 
 export interface Project {
@@ -15,7 +31,11 @@ export interface Project {
   period: string;
   type: string;
   stack: string[];
-  overview: string[];
+  thumbnail?: ImageMetadata;
+  // 본문(summary·challenge·approach·features·detail)에 적힌 실제 시스템의 수치만 넣는다. 데모 caption 의 가상 수치는 쓰지 않는다.
+  stats?: ProjectStat[];
+  challenge: string[];
+  approach: string[];
   features: ProjectFeature[];
   demo?: {
     title: string;
@@ -59,8 +79,16 @@ export const PROJECTS: Project[] = [
     period: '2024.04 – 2024.07',
     type: '자체 개발 라이브러리',
     stack: ['TypeScript', 'WebGL2', 'GLSL', 'OpenLayers', 'Vite'],
-    overview: [
+    thumbnail: demoStreamline,
+    stats: [
+      { value: '3000×3000', label: '유속 격자 크기' },
+      { value: '36MB → 1.4MB', label: '압축 후 전송량' },
+      { value: '약 10만 개', label: '줌 7 에서 그리는 흐름선' },
+    ],
+    challenge: [
       '해양 수치모델의 유속 자료는 3000×3000 격자라서 파일 하나가 36MB 를 넘습니다. 이 자료를 격자마다 화살표로 표시하면 화살표가 너무 많아 흐름을 알아보기 어렵고, CPU 로 입자를 하나씩 움직이면 브라우저가 느려집니다.',
+    ],
+    approach: [
       '그래서 유속 격자를 GPU 텍스처 한 장으로 올리고, 흐름선을 만들고 움직이는 계산을 모두 셰이더에서 처리하는 레이어를 만들었습니다. OpenLayers 레이어 형태로 만들었기 때문에, 기존 지도 화면에 레이어 하나만 추가하면 흐름선을 표시할 수 있습니다.',
     ],
     features: [
@@ -140,8 +168,15 @@ export const PROJECTS: Project[] = [
     period: '2025.07 – 진행 중',
     type: '연구개발 과제 · 원양어업 관리',
     stack: ['React', 'OpenLayers', 'Spring Boot', 'PostgreSQL', 'Python', 'GStreamer', 'ONNX Runtime', 'LLM'],
-    overview: [
+    thumbnail: demoIuuEm,
+    stats: [
+      { value: '5대', label: '엣지 컴퓨터에 연결한 갑판 카메라' },
+      { value: '20개+', label: '선박별 장비 상태 항목' },
+    ],
+    challenge: [
       '원양어선은 공해와 다른 나라 수역에서 조업하기 때문에, 그 바다를 관리하는 지역수산기구(RFMO)의 감시 규정을 지켜야 조업 권리를 유지할 수 있습니다. IUU(불법·비보고·비규제) 어업을 막으려는 이 규정은 결국 하나를 요구합니다. 배가 언제, 어디서, 무엇을 얼마나 잡았는지 증명하라는 것입니다. 옵서버가 모든 배에 탈 수는 없기 때문에, 배에 카메라를 달아 조업 장면을 기록하고 그 영상을 근거로 확인하는 전자 모니터링(EM)이 대안으로 쓰입니다. 하지만 사람이 몇 달 치 영상을 처음부터 끝까지 볼 수는 없습니다.',
+    ],
+    approach: [
       'K-EM 은 이 일을 바다와 육지로 나눕니다. 해상에서는 갑판 카메라 다섯 대가 연결된 엣지 컴퓨터가 선원 얼굴을 가린 채 영상을 저장하고, 투승·양승 구간과 어획 장면을 AI 로 찾아 어종과 크기를 기록합니다. 육상에서는 입항 후 회수한 데이터를 데이터 리뷰 센터(DRC)가 더 큰 모델로 다시 분석하고, 전문 옵서버가 AI 결과가 엇갈린 장면만 골라 판정합니다.',
       '확정된 데이터는 항차 보고서와 지역수산기구(RFMO) 보고서로 자동 작성되고, AI 큐레이션과 MSC 인증 심사 자료로도 쓰입니다. 조업 중인 선단은 중앙 관제 화면에서 위치와 장비 상태를 실시간으로 감시합니다.',
     ],
@@ -217,6 +252,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'aisar',
+    thumbnail: demoAisar,
     category: 'AI · 수색구조',
     areas: ['modeling', 'ai', 'control'],
     title: 'AI 해양 수색구조 의사결정 지원 시스템',
@@ -224,8 +260,10 @@ export const PROJECTS: Project[] = [
     period: '2022.04 – 2026.12',
     type: '연구개발 과제 · 해양 수색구조 기관',
     stack: ['React', 'OpenLayers', 'Spring Boot', 'PostgreSQL', 'Elasticsearch', 'Python'],
-    overview: [
+    challenge: [
       '해양 사고가 나면 실종자나 구명뗏목은 바람과 해류를 따라 계속 움직이기 때문에, 시간이 지날수록 찾아야 하는 범위가 넓어집니다. 그래서 수색구조 담당자는 사고 직후에 어디까지 떠내려갔을지 예측하고, 가진 함정과 항공기를 어느 구역에 어떤 순서로 보낼지 빠르게 정해야 합니다.',
+    ],
+    approach: [
       '이 시스템은 사고 위치와 시각을 입력하면 해양 예측자료로 표류 경로를 계산하고, 그 결과를 바탕으로 수색구역과 수색 자원별 항적을 만들어 줍니다. 수색이 시작된 뒤에는 탐지 결과와 드론, 기상 정보를 한 화면에서 확인할 수 있도록 해양 수색구조 기관의 업무 흐름에 맞춰 만들었습니다.',
     ],
     features: [
@@ -296,6 +334,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'aqua-farm',
+    thumbnail: demoAquaFarm,
     category: '디지털 트윈 · 스마트 양식',
     areas: ['observation', 'visualization', 'control'],
     title: '스마트 양식장 운영 플랫폼',
@@ -303,8 +342,14 @@ export const PROJECTS: Project[] = [
     period: '2024.03 – 2026.12',
     type: '실증 사업 · 양식 실증 센터',
     stack: ['React', 'TypeScript', 'three.js', 'Recharts', 'Spring Boot', 'PostgreSQL'],
-    overview: [
+    stats: [
+      { value: '30초', label: '센서값 수집 주기' },
+      { value: '15종', label: '수조 센서 종류' },
+    ],
+    challenge: [
       '육상 순환여과식 양식장은 수조마다 수온, 용존산소, pH 같은 수질을 계속 맞춰 줘야 하고, 한 수조에서 문제가 생기면 몇 시간 안에 폐사로 이어질 수 있습니다. 그런데 운영자가 수조 수십 개의 센서값을 표로만 보고 있으면 어느 수조가 지금 위험한지 바로 알아보기 어렵습니다.',
+    ],
+    approach: [
       '그래서 수조 센서에서 들어오는 값을 30초마다 모아 수조별 상태를 위험·주요·경미·정상 네 단계로 나누고, 실제 수조 배치와 같은 모양의 트윈 화면에 색으로 표시했습니다. 이상이 생긴 수조를 누르면 센서별 현재값과 최근 변화 그래프를 바로 볼 수 있고, 사료 공급, 사육 기록, 장비 점검 이력도 같은 시스템에서 관리합니다.',
     ],
     features: [
@@ -355,8 +400,15 @@ export const PROJECTS: Project[] = [
     period: '2024.07 – 2026.09',
     type: '연구개발 과제 · 항공기상 기관',
     stack: ['React', 'OpenLayers', 'Turf.js', 'Spring Boot', 'PostgreSQL · PostGIS', 'Python'],
-    overview: [
+    thumbnail: demoNaraeWeather,
+    stats: [
+      { value: '32개', label: '연직 단면 고도층' },
+      { value: '1,000–45,000ft', label: '단면 고도 범위' },
+    ],
+    challenge: [
       '항공기 운항에 영향을 주는 난류, 착빙, 대류는 고도와 위치에 따라 크게 달라지기 때문에, 지도 한 장으로는 내가 지나갈 항로에 위험이 있는지 판단하기 어렵습니다. 예보관과 운항 관계자는 항로의 어느 구간, 어느 고도에서 위험한지를 알아야 하죠.',
+    ],
+    approach: [
       '이 서비스는 수치모델의 NetCDF 예측자료를 Python 모듈로 가공해서 항로, 출발·도착 절차, 터미널 관제구역, 활주로 단위로 위험 등급을 계산합니다. 화면에서는 항로를 구간별 위험 색으로 칠하고, 항로를 따라 자른 연직 단면으로 고도별 위험을 함께 보여줍니다.',
     ],
     features: [
@@ -395,6 +447,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'nims-imod',
+    thumbnail: demoNimsImod,
     category: '관측 통합관리 · GIS',
     areas: ['observation', 'control'],
     title: '연구용 기상관측 통합관리 체계',
@@ -402,8 +455,15 @@ export const PROJECTS: Project[] = [
     period: '2024.03 – 2026.07',
     type: '연구개발 과제 · 기상 연구기관',
     stack: ['React', 'OpenLayers', 'Chart.js', 'Spring Boot', 'PostgreSQL', 'InfluxDB', 'Redis'],
-    overview: [
+    stats: [
+      { value: '28개', label: '관측망' },
+      { value: '99곳', label: '관측소' },
+      { value: '715대', label: '관리 장비' },
+    ],
+    challenge: [
       '기상 연구기관은 지상 관측소뿐만 아니라 관측선, 기상항공기, 관측차량, 드론, Argo 플로트 같은 이동 관측까지 여러 관측망을 함께 운영합니다. 관측망마다 장비와 자료 형식, 담당 부서가 달라서, 지금 어느 장비가 자료를 못 보내고 있는지 한눈에 확인하기 어려웠습니다.',
+    ],
+    approach: [
       '이 시스템은 관측망 28개, 관측소 99곳, 장비 715대의 정보를 한곳에 모으고, 장비별 수집 상태를 1분마다 확인해서 지도에 정상·주의·오류·수동으로 표시합니다. 이동 관측은 항적과 궤적으로 그리고, 자료는 ICARTT, NetCDF 같은 표준 형식으로 관리합니다.',
     ],
     features: [
@@ -449,8 +509,16 @@ export const PROJECTS: Project[] = [
     period: '2022.11 – 진행 중',
     type: '연구개발 과제 · 해양수산 디지털트윈',
     stack: ['React', 'Cesium', 'Redux Toolkit', 'Chart.js', 'Spring Boot', 'PostgreSQL', 'PostGIS', 'GeoServer', 'PyTorch', 'MLflow'],
-    overview: [
+    thumbnail: demoOceanDigitalTwin,
+    stats: [
+      { value: '0.25°', label: '어획량 예측 격자' },
+      { value: '4종', label: '어획량 예측 어종' },
+      { value: '72시간', label: '해양활동 안전지수 예측 기간' },
+    ],
+    challenge: [
       '해양 디지털트윈은 바다의 관측·예측자료를 가상 공간에 옮겨 놓고, 그 위에서 이용자마다 필요한 정보를 만들어 내는 것을 목표로 합니다. 이 과제에서는 그중에서도 어업인이 어디에서 조업하면 좋을지, 레저 이용자가 언제 바다에 들어가도 안전한지를 예측하는 서비스를 맡았습니다.',
+    ],
+    approach: [
       '어획량 예측은 바다를 0.25° 격자로 나누고, 수온·클로로필·파고 같은 해양 예측자료를 입력으로 LSTM·CNN 모델이 어종별 예측 어획량을 계산합니다. 결과는 3D 지구본 위에 격자마다 어획량만큼 솟은 기둥으로 세우고, 멀리서 볼 때는 주변 격자를 묶어 합계로 보여 줍니다.',
     ],
     features: [
@@ -488,6 +556,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'marine-pollution',
+    thumbnail: demoMarinePollution,
     category: 'GIS · 해양오염 방제',
     areas: ['modeling', 'ai'],
     title: '해양오염 정보 자동 생성 및 표출 시스템',
@@ -495,8 +564,10 @@ export const PROJECTS: Project[] = [
     period: '2022.05 – 2024.05',
     type: '연구개발 과제 · 해양오염 방제',
     stack: ['OpenLayers', 'turf.js', 'Highcharts', 'Spring Boot', 'eGovFramework', 'PostgreSQL', 'Oracle', 'GeoServer', 'GeoTools'],
-    overview: [
+    challenge: [
       '기름 유출 사고가 나면 방제 담당자는 기름이 어디까지 퍼졌는지, 앞으로 어디로 흘러갈지, 해안에 언제 닿을지를 빠르게 알아야 합니다. 하지만 유인기, 무인기, 위성, 현장 카메라가 보내는 자료는 형식이 제각각이라 한곳에서 보기 어려웠습니다.',
+    ],
+    approach: [
       '1단계(ISABU)에서는 탐지 자료를 사고 단위로 묶어 WEB GIS 에 보여 주고, 사용자가 그린 유출 영역으로 확산 예측을 실행하는 시스템을 만들었습니다. 2단계에서는 이를 기존 방제 플랫폼에 연동해 물질수지, 방제 전략, 보고서 자동 생성까지 이어지게 했습니다.',
     ],
     features: [
@@ -531,8 +602,16 @@ export const PROJECTS: Project[] = [
     period: '2022.06 – 현재',
     type: '구축·운영 · 국가 기상기관',
     stack: ['Vue', 'OpenLayers', 'Highcharts', 'Spring Boot', 'PostgreSQL', 'InfluxDB', 'Kafka', 'GeoServer', 'NetCDF'],
-    overview: [
-      '바다에서 일하거나 여행하는 사람에게 해양기상 정보는 안전과 직결됩니다. 이 포털은 해상 특보, 부이·등표 관측, 해구별 예보, 수온 예측, 항로·항만·어업·레저 같은 맞춤형 정보를 PC 와 모바일에서 볼 수 있게 제공합니다.',
+    thumbnail: demoMarineWeather,
+    stats: [
+      { value: '0.5°', label: '해구 격자' },
+      { value: '3시간', label: '해구별 예보 간격' },
+    ],
+    challenge: [
+      '바다에서 일하거나 여행하는 사람에게 해양기상 정보는 안전과 직결됩니다.',
+    ],
+    approach: [
+      '이 포털은 해상 특보, 부이·등표 관측, 해구별 예보, 수온 예측, 항로·항만·어업·레저 같은 맞춤형 정보를 PC 와 모바일에서 볼 수 있게 제공합니다.',
       '예보 지원 시스템은 수치모델 자료를 받아 해구별 예측을 만들고, 관측과 예측을 비교 검증하는 예보관용 화면입니다. 모델 자료 처리 엔진, 관측 시계열 저장소, 메시지 큐까지 함께 맡아 여러 해 동안 운영하며 기능을 넓혀 왔습니다.',
     ],
     features: [
@@ -560,6 +639,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'forest-fire-fuel',
+    thumbnail: demoForestFireFuel,
     category: '산불 · 공간정보',
     areas: ['modeling'],
     title: '산불 예측 모델용 연차별 연료 자료 구축',
@@ -567,8 +647,15 @@ export const PROJECTS: Project[] = [
     period: '2024.09 – 2024.10',
     type: '구축 · 연구기관',
     stack: ['Spring Boot', 'Thymeleaf', 'OpenLayers', 'GeoServer', 'GeoTools', 'PostgreSQL'],
-    overview: [
+    stats: [
+      { value: '13종', label: '앤더슨 연료 모델' },
+      { value: '1:25,000', label: '격자 파일 도엽 축척' },
+      { value: '1GB', label: '메모리 매핑 단위' },
+    ],
+    challenge: [
       '산불 확산 모델은 불이 지나갈 땅에 무엇이 얼마나 타기 쉬운 상태로 놓여 있는지를 격자로 받습니다. 이 연료 격자는 토지피복도에서 만들어지는데, 한 번 산불이 지나간 숲은 다음 해에 더 이상 같은 숲이 아닙니다. 작년 자료를 그대로 쓰면 이미 타 버린 자리에 다시 불이 번지는 예측이 나옵니다.',
+    ],
+    approach: [
       '이 시스템은 산불 위치 파일을 올리면 발화 지점마다 주변 격자를 잘라 보여 주고, 연구자가 피해 범위를 골라 화재지역으로 고치게 합니다. 고친 값은 도엽별 ASC 격자 파일에 다시 써 넣고, 토지피복 중분류를 앤더슨 13종 연료 모델로 바꾸는 변환표를 거쳐 그해의 연료 자료가 됩니다.',
     ],
     features: [
@@ -603,8 +690,13 @@ export const PROJECTS: Project[] = [
     period: '2025.04 – 2026.09',
     type: '자체 개발 · 사내 디자인 시스템',
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Storybook', 'Figma'],
-    overview: [
+    stats: [
+      { value: '29종', label: 'React 컴포넌트' },
+    ],
+    challenge: [
       '관제 화면, 지도 서비스, 관리자 페이지처럼 여러 프로젝트를 동시에 만들다 보면 같은 버튼과 입력창을 프로젝트마다 다시 만들게 되고, 색과 간격도 조금씩 달라집니다. @koast/ui 는 이 문제를 줄이려고 디자인 시스템을 코드로 옮긴 라이브러리입니다.',
+    ],
+    approach: [
       '색은 Figma 의 시맨틱 토큰(content, bg, border 와 hovered·pressed·subtle·bold 상태)을 CSV 로 내보내 CSS 변수로 자동 생성하고, 라이트·다크 테마를 같은 토큰 이름으로 전환합니다. 이 사이트의 색 체계도 같은 토큰 이름을 씁니다.',
     ],
     features: [

@@ -1,28 +1,65 @@
 ---
 import SectionHeading from '@/components/common/SectionHeading.astro';
+import SectionSplit from '@/components/common/SectionSplit.astro';
+import Icon from '@/components/common/Icon.astro';
 import { TIMELINE } from '@/data/company';
+
+const RECENT_COUNT = 3;
+const recent = TIMELINE.slice(0, RECENT_COUNT);
+const older = TIMELINE.slice(RECENT_COUNT);
+const olderRange = older.length > 0 ? `${ older[older.length - 1].year }~${ older[0].year }년` : '';
+
+const itemClass = 'relative grid gap-2 border-l border-line-secondary pb-10 pl-8 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-6';
 ---
 
-<section class="bg-surface-primary">
-  <div class="page-container py-20 lg:py-28">
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-20">
-      <SectionHeading class="reveal lg:sticky lg:top-28 lg:self-start" align="left" eyebrow="History" title="연혁" subtitle="2010년 설립 이후 관측·예측·시각화 전 영역으로 기술 범위를 넓혀 왔습니다." />
+<SectionSplit label="History">
+  <SectionHeading class="reveal" title="인증·등록과 표창을 차례로 쌓아 왔습니다" subtitle="2010년 설립 이후 관측·예측·시각화 전 영역으로 기술 범위를 넓혀 왔습니다." />
 
-      <ol class="reveal">
-        {
-          TIMELINE.map((item) => (
-            <li class="relative grid gap-2 border-l border-line-secondary pb-10 pl-8 last:pb-0 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-6">
-              <span class="absolute top-2.5 -left-1 size-2 rounded-full bg-surface-brand" />
-              <p class="text-lg leading-7 font-bold text-content-interactive-primary">{item.year}</p>
-              <ul class="space-y-1.5">
-                {item.events.map((event) => (
-                  <li class="text-base leading-7 text-content-secondary">{event}</li>
-                ))}
-              </ul>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+  <div class="reveal mt-12 lg:mt-16">
+    <ol>
+      {
+        recent.map((item) => (
+          <li class={itemClass}>
+            <span class="absolute top-2.5 -left-1 size-2 rounded-full bg-surface-brand" />
+            <p class="text-lg leading-7 font-bold text-content-interactive-primary">{item.year}</p>
+            <ul class="space-y-1.5">
+              {item.events.map((event) => (
+                <li class="text-base leading-7 text-content-secondary">{event}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+
+    {
+      older.length > 0 && (
+        <details class="group">
+          <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-line-primary px-5 py-2.5 text-sm font-semibold text-content-primary transition-colors hover:bg-interactive-secondary-hovered focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring [&::-webkit-details-marker]:hidden">
+            <span>이전 연혁 {older.length}개 연도</span>
+            <span class="font-normal text-content-tertiary">{olderRange}</span>
+            <span class="group-open:hidden">펼치기</span>
+            <span class="hidden group-open:inline">접기</span>
+            <Icon name="ChevronDown" class="size-4 transition-transform group-open:rotate-180" strokeWidth={2} />
+          </summary>
+
+          <ol class="mt-10">
+            {
+              older.map((item) => (
+                <li class={`${ itemClass } last:pb-0`}>
+                  <span class="absolute top-2.5 -left-1 size-2 rounded-full bg-surface-brand" />
+                  <p class="text-lg leading-7 font-bold text-content-interactive-primary">{item.year}</p>
+                  <ul class="space-y-1.5">
+                    {item.events.map((event) => (
+                      <li class="text-base leading-7 text-content-secondary">{event}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))
+            }
+          </ol>
+        </details>
+      )
+    }
   </div>
-</section>
+</SectionSplit>

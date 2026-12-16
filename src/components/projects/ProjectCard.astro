@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '@/components/common/Icon.astro';
+import { AREAS } from '@/data/areas';
+import type { Project } from '@/data/projects';
+import { SITE } from '@/utils/constants';
+import { stripEmphasis } from '@/utils/emphasis';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const primaryArea = AREAS.find((area) => area.id === project.areas[0]);
+const statColumns = ['grid-cols-1', 'grid-cols-2', 'grid-cols-2 sm:grid-cols-3'][Math.min(project.stats?.length ?? 1, 3) - 1];
+---
+
+<a
+  href={`${ SITE.base }/projects/${ project.id }`}
+  class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line-secondary bg-surface-primary transition-[border-color,box-shadow] hover:border-line-info hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring"
+>
+  <div class="aspect-16/10 overflow-hidden border-b border-line-secondary">
+    {project.thumbnail ? (
+      <Image
+        src={project.thumbnail}
+        alt={`${ project.title } 데모 화면`}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw"
+        loading="lazy"
+        class="size-full object-cover object-top-left transition-transform duration-500 ease-out motion-safe:group-hover:scale-105"
+      />
+    ) : (
+      <div class="flex size-full flex-col items-center justify-center gap-3 bg-surface-subtle text-content-brand">
+        {primaryArea && <Icon name={primaryArea.icon} class="size-8" />}
+        <span class="text-sm font-semibold text-content-secondary">{primaryArea?.title ?? project.category}</span>
+      </div>
+    )}
+  </div>
+  <div class="flex flex-1 flex-col p-6">
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-sm font-semibold text-content-brand">{project.category}</span>
+      {project.demo && <span class="rounded-full bg-surface-info-subtle px-2.5 py-0.5 text-xs font-bold tracking-wider text-content-info-bold uppercase">Demo</span>}
+    </div>
+    <h3 class="mt-4 text-xl font-bold text-content-primary">{project.title}</h3>
+    <p class="mt-3 flex-1 leading-relaxed text-content-secondary">{stripEmphasis(project.summary)}</p>
+    {
+      project.stats && project.stats.length > 0 && (
+        <dl class={`mt-6 grid gap-4 border-t border-line-secondary pt-5 ${ statColumns }`}>
+          {project.stats.map((stat) => (
+            <div class="flex min-w-0 flex-col-reverse justify-end">
+              <dt class="mt-1 text-sm leading-snug text-content-tertiary sm:min-h-[2lh]">{stat.label}</dt>
+              <dd class="text-base leading-tight font-bold wrap-anywhere text-content-primary">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+    <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-content-brand">
+      자세히 보기 <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+    </span>
+  </div>
+</a>

@@ -19,12 +19,10 @@ const { darkTop = isDarkHeroPage } = Astro.props;
 <header
   id="site-header"
   data-dark-top={darkTop ? 'true' : 'false'}
-  class={`group fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
-    darkTop
-      ? 'border-transparent bg-transparent'
-      : 'is-scrolled border-line-secondary bg-surface-primary/85 shadow-xs backdrop-blur-md'
-  }`}
+  class={`group fixed inset-x-0 top-0 z-50 border-b transition-[border-color,box-shadow] duration-300 ${ darkTop ? 'border-transparent' : 'is-scrolled border-line-secondary shadow-xs' }`}
 >
+  <!-- 헤더 자체에 backdrop-filter 를 주면 안쪽 모바일 메뉴의 blur 가 먹지 않아 배경 층을 따로 둔다. -->
+  <div id="site-header-bg" class={`absolute inset-0 -z-10 transition-[background-color] duration-300 ${ darkTop ? 'bg-transparent' : 'bg-surface-primary/85 backdrop-blur-md' }`} aria-hidden="true"></div>
   <!-- 목업 헤더는 1440 그리드가 아니라 full-bleed 다. 1920 에서 로고 x=48, CTA 우측 끝 x=1872. -->
   <div class="relative flex h-16 items-center justify-between px-6 lg:px-12">
     <a
@@ -59,27 +57,24 @@ const { darkTop = isDarkHeroPage } = Astro.props;
 
 <script>
   const header = document.getElementById('site-header');
+  const headerBg = document.getElementById('site-header-bg');
   const isDarkTop = header?.getAttribute('data-dark-top') === 'true';
 
   function updateHeader() {
-    if (!header) return;
-    const isScrolled = window.scrollY > 8;
+    if (!header || !headerBg) return;
+    const solid = !isDarkTop || window.scrollY > 8 || header.hasAttribute('data-menu-open');
 
-    if (isDarkTop) {
-      if (isScrolled) {
-        header.classList.add('is-scrolled', 'border-line-secondary', 'bg-surface-primary/85', 'backdrop-blur-md', 'shadow-xs');
-        header.classList.remove('border-transparent', 'bg-transparent');
-      } else {
-        header.classList.remove('is-scrolled', 'border-line-secondary', 'bg-surface-primary/85', 'backdrop-blur-md', 'shadow-xs');
-        header.classList.add('border-transparent', 'bg-transparent');
-      }
-    } else {
-      header.classList.add('is-scrolled', 'border-line-secondary', 'bg-surface-primary/85', 'backdrop-blur-md', 'shadow-xs');
-      header.classList.remove('border-transparent', 'bg-transparent');
-    }
+    header.classList.toggle('is-scrolled', solid);
+    header.classList.toggle('border-line-secondary', solid);
+    header.classList.toggle('shadow-xs', solid);
+    header.classList.toggle('border-transparent', !solid);
+    headerBg.classList.toggle('bg-surface-primary/85', solid);
+    headerBg.classList.toggle('backdrop-blur-md', solid);
+    headerBg.classList.toggle('bg-transparent', !solid);
   }
 
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
+  header?.addEventListener('menu-toggle', updateHeader);
 </script>
 

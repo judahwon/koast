@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from '@/components/common/SectionHeading.astro';
+import BlogCard from '@/components/blog/BlogCard.astro';
+import { SITE } from '@/utils/constants';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 3);
+---
+
+{
+  posts.length > 0 && (
+    <section id="news" class="scroll-mt-16 bg-surface-primary py-20 lg:py-24">
+      <div class="page-container">
+        <div class="reveal flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <SectionHeading align="left" eyebrow="News" title="해양·기상 데이터 기술을 글로 정리합니다" />
+          <a href={`${ SITE.base }/blog`} aria-label="블로그 글 전체 보기" class="group inline-flex shrink-0 items-center gap-1.5 self-start rounded-md text-base font-semibold text-content-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-focus-ring md:self-auto">
+            전체 보기 <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </div>
+
+        <ul class="reveal mt-12 grid gap-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          {posts.map((post, index) => (
+            <li>
+              <BlogCard
+                title={post.data.title}
+                description={post.data.description}
+                publishedAt={post.data.publishedAt}
+                category={post.data.category}
+                tags={post.data.tags}
+                slug={post.id}
+                thumbnail={post.data.thumbnail}
+                index={index}
+                headingLevel="h3"
+                variant="card"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

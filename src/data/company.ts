@@ -1,5 +1,5 @@
 export const VISION = {
-  title: '해양·기상 데이터를 연결하는 기술',
+  title: '관측부터 시각화까지 해양·기상 데이터를 다룹니다',
   subtitle:
     '더 정확한 예측과 더 안전한 의사결정을 만듭니다.',
   description:
@@ -7,7 +7,7 @@ export const VISION = {
 };
 
 export const MISSION = {
-  title: '미션',
+  title: '데이터의 신뢰성과 활용성을 높이는 일을 합니다',
   items: [
     '해양·기상 관측 데이터의 신뢰성 향상',
     '예측자료의 활용성 확대',
@@ -75,11 +75,64 @@ export const CAPABILITIES = [
   '시스템 운영 및 유지보수',
 ];
 
-export const HIGHLIGHTS = [
-  { label: '설립', value: '2010' },
-  { label: '정부 R&D 수행', value: '15+' },
-  { label: '인증·등록', value: '10+' },
-  { label: '핵심 역량', value: '6개 분야' },
+export interface CompanyFact {
+  value: string;
+  label: string;
+  note?: string;
+}
+
+// 홈 스탯과 회사소개 숫자 카드가 같은 값을 읽도록 여기 한 곳에서만 정의한다.
+export const COMPANY_FACTS = {
+  founded: { value: '2010', label: '설립' },
+  papers: { value: '100+', label: '논문' },
+  revenue: { value: '100억+', label: '누적 매출' },
+  govRnd: { value: '15+', label: '정부 R&D 수행' },
+  awardsAndCerts: {
+    value: '10+',
+    label: '정부기관 표창 및 인증',
+    note: '기상청장·환경부장관·항공기상청장·수도권기상청 표창과 기상사업자, 공간정보사업자, ISO 인증 등을 포함합니다.',
+  },
+  certifications: { value: '10+', label: '인증·등록' },
+  capabilities: { value: '6개 분야', label: '핵심 역량' },
+} satisfies Record<string, CompanyFact>;
+
+export const HIGHLIGHTS: CompanyFact[] = [
+  COMPANY_FACTS.founded,
+  COMPANY_FACTS.govRnd,
+  COMPANY_FACTS.certifications,
+  COMPANY_FACTS.capabilities,
+];
+
+export interface NextStep {
+  eyebrow: string;
+  title: string;
+  description: string;
+  href: string;
+  linkLabel: string;
+}
+
+export const ABOUT_NEXT_STEPS: NextStep[] = [
+  {
+    eyebrow: 'Contact',
+    title: '도입 문의',
+    description: '관측 장비부터 예측 시스템, 시각화 플랫폼까지 목적에 맞는 구성을 제안드립니다.',
+    href: '/contact',
+    linkLabel: '문의하기',
+  },
+  {
+    eyebrow: 'Projects',
+    title: '프로젝트와 데모',
+    description: '수행한 프로젝트의 핵심 화면을 샘플 데이터로 다시 구성한 데모를 직접 조작해 볼 수 있습니다.',
+    href: '/projects',
+    linkLabel: '프로젝트 보기',
+  },
+  {
+    eyebrow: 'Careers',
+    title: '채용',
+    description: '모집 중인 포지션과 일하는 방식, 채용 절차를 안내합니다.',
+    href: '/careers',
+    linkLabel: '채용 안내 보기',
+  },
 ];
 
 export const STRENGTHS = [

@@ -1,0 +1,28 @@
+---
+interface Props {
+  label: string;
+  tone?: 'light' | 'inverse';
+  id?: string;
+  class?: string;
+}
+
+const { label, tone = 'light', id, class: className = '' } = Astro.props;
+const isInverse = tone === 'inverse';
+const sectionClass = isInverse ? 'bg-surface-inverse-bolder text-content-on-inverse' : 'border-t border-line-secondary bg-surface-primary';
+const labelColor = isInverse ? 'text-content-on-inverse-secondary' : 'text-content-secondary';
+const dotColor = isInverse ? 'bg-surface-brand-on-inverse' : 'bg-surface-brand';
+---
+
+<section id={id} class={`scroll-mt-16 ${ sectionClass } ${ className }`}>
+  <div class="page-container grid gap-8 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
+    <div class="lg:col-span-3">
+      <p class={`reveal flex items-center gap-2.5 text-sm font-semibold tracking-wide lg:sticky lg:top-24 ${ labelColor }`}>
+        <span class={`size-2 shrink-0 rounded-full ${ dotColor }`} aria-hidden="true" />
+        {label}
+      </p>
+    </div>
+    <div class="min-w-0 lg:col-span-9">
+      <slot />
+    </div>
+  </div>
+</section>

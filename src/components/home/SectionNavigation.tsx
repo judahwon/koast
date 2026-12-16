@@ -7,14 +7,15 @@ interface SectionItem {
 }
 
 const SECTIONS: SectionItem[] = [
-  { id: 'business', index: '1', label: 'Business Area' },
-  { id: 'solutions', index: '2', label: 'Solutions' },
-  { id: 'research', index: '3', label: 'Tech & Research' },
-  { id: 'partners', index: '4', label: 'Partners' },
+  { id: 'partners', index: '1', label: 'Partners' },
+  { id: 'research', index: '2', label: 'Tech & Research' },
+  { id: 'business', index: '3', label: 'Business Area' },
+  { id: 'solutions', index: '4', label: 'Solutions' },
+  { id: 'news', index: '5', label: 'News' },
 ];
 
 export default function SectionNavigation() {
-  const [activeId, setActiveId] = useState<string>('business');
+  const [activeId, setActiveId] = useState<string>(SECTIONS[0].id);
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [isDarkBackground, setIsDarkBackground] = useState<boolean>(false);
@@ -22,13 +23,13 @@ export default function SectionNavigation() {
   useEffect(() => {
     let ticking = false;
     let prevVisible = false;
-    let prevActiveId = 'business';
+    let prevActiveId = SECTIONS[0].id;
     let prevDark = false;
 
     // DOM 요소 캐싱
-    const businessEl = document.getElementById('business');
+    const firstSectionEl = document.getElementById(SECTIONS[0].id);
     const footerEl = document.querySelector('footer');
-    const researchEl = document.getElementById('research');
+    const darkElements = ['research', 'contact'].map((id) => document.getElementById(id));
     const sectionElements = SECTIONS.map((s) => ({ id: s.id, el: document.getElementById(s.id) }));
 
     const handleScroll = () => {
@@ -41,10 +42,10 @@ export default function SectionNavigation() {
 
         let newVisible = true;
 
-        // 1번 Business Area(#business) 섹션에 도달하기 전(히어로 및 Statement 영역)에서는 숨김
-        if (businessEl) {
-          const businessRect = businessEl.getBoundingClientRect();
-          if (businessRect.top > headerOffset + 160) {
+        // 첫 섹션에 도달하기 전(히어로 영역)에서는 숨김
+        if (firstSectionEl) {
+          const firstSectionRect = firstSectionEl.getBoundingClientRect();
+          if (firstSectionRect.top > headerOffset + 160) {
             newVisible = false;
           }
         }
@@ -82,16 +83,13 @@ export default function SectionNavigation() {
             setActiveId(currentSectionId);
           }
 
-          // 내비게이션 중심(50vh)이 어두운 배경 섹션(#research) 위에 위치하는지 감지
+          // 내비게이션 중심(50vh)이 어두운 배경 섹션(#research, #contact) 위에 위치하는지 감지
           const navCenterY = viewportHeight / 2;
-          let isDark = false;
-
-          if (researchEl) {
-            const researchRect = researchEl.getBoundingClientRect();
-            if (researchRect.top <= navCenterY + 40 && researchRect.bottom >= navCenterY - 40) {
-              isDark = true;
-            }
-          }
+          const isDark = darkElements.some((el) => {
+            if (!el) return false;
+            const rect = el.getBoundingClientRect();
+            return rect.top <= navCenterY + 40 && rect.bottom >= navCenterY - 40;
+          });
 
           if (prevDark !== isDark) {
             prevDark = isDark;
@@ -161,8 +159,8 @@ export default function SectionNavigation() {
           />
         </div>
 
-        {/* 섹션 항목 목록 (세로 높이 추가 확장 gap-[135px]) */}
-        <ul className={'relative flex flex-col gap-[135px]'} role={'list'}>
+        {/* 항목이 다섯 개라 135px 간격이면 세로 900px 대 화면에서 위아래가 잘린다. */}
+        <ul className={'relative flex flex-col gap-25'} role={'list'}>
           {SECTIONS.map((section, index) => {
             const isActive = section.id === activeId;
             const isPassed = index < safeActiveIndex;

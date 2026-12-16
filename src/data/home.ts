@@ -1,5 +1,7 @@
 import type { ImageMetadata } from 'astro';
 
+import { COMPANY_FACTS, type CompanyFact } from '@/data/company';
+
 import imageAi from '@/assets/images/home/image-ai.webp';
 import imageBigData from '@/assets/images/home/image-bigdata.webp';
 import imageGis from '@/assets/images/home/image-gis.webp';
@@ -8,10 +10,10 @@ import partnerMof from '@/assets/images/home/partner-02-mof.png';
 import partnerAmo from '@/assets/images/home/partner-03-amo.png';
 import partnerNims from '@/assets/images/home/partner-04-nims.png';
 import partnerKcg from '@/assets/images/home/partner-05-kcg.png';
-import solutionBuoy from '@/assets/images/home/solution_buoy.webp';
-import solutionHelicopter from '@/assets/images/home/solution_helicopter.webp';
-import solutionIuu from '@/assets/images/home/solution_iuu.webp';
-import solutionDigitalTwin from '@/assets/images/home/solution_digitaltwin.webp';
+import demoMarineWeather from '@/assets/images/demo/demo-marine-weather.webp';
+import demoNaraeWeather from '@/assets/images/demo/demo-narae-weather.webp';
+import demoOceanDigitalTwin from '@/assets/images/demo/demo-ocean-digital-twin.webp';
+import demoIuuEm from '@/assets/images/demo/demo-iuu-em.webp';
 
 export const HERO = {
   titleTop: '해양과 기상 데이터로',
@@ -50,7 +52,7 @@ export const BUSINESS_AREAS: BusinessArea[] = [
   {
     id: 'ai',
     label: '현장 영상 분석',
-    title: 'Edge AI',
+    title: 'AI',
     backTitle: '현장에서 먼저 분석하는 엣지 AI',
     description: '통신이 느린 선박과 관측 현장에서 엣지 컴퓨터가 영상을 먼저 분석해 필요한 장면만 골라내고, 육상에서 더 큰 모델로 다시 검증합니다.',
     illustration: imageAi,
@@ -97,7 +99,7 @@ export const HOME_SOLUTIONS: Solution[] = [
     code: 'Marine Weather Portal',
     shortName: 'Marine Weather Portal',
     title: ['해양기상정보 포털과', '예보 지원 시스템'],
-    photo: solutionBuoy,
+    photo: demoMarineWeather,
     features: [
       {
         title: '특보와 위험 기상',
@@ -119,7 +121,7 @@ export const HOME_SOLUTIONS: Solution[] = [
     code: 'Aviation Weather',
     shortName: 'Aviation Weather',
     title: ['항공 항로', '위험기상 지원 서비스'],
-    photo: solutionHelicopter,
+    photo: demoNaraeWeather,
     features: [
       {
         title: '구간별 항로 위험 등급',
@@ -141,7 +143,7 @@ export const HOME_SOLUTIONS: Solution[] = [
     code: 'Ocean Digital Twin',
     shortName: 'Ocean Digital Twin',
     title: ['해양 디지털트윈', '맞춤형 예측정보 서비스'],
-    photo: solutionDigitalTwin,
+    photo: demoOceanDigitalTwin,
     features: [
       {
         title: '격자별 어획량 예측',
@@ -163,7 +165,7 @@ export const HOME_SOLUTIONS: Solution[] = [
     code: 'K-EM',
     shortName: 'K-EM',
     title: ['원양어선', '전자 모니터링 시스템'],
-    photo: solutionIuu,
+    photo: demoIuuEm,
     features: [
       {
         title: '엣지 AI 조업 분석',
@@ -182,17 +184,11 @@ export const HOME_SOLUTIONS: Solution[] = [
   },
 ];
 
-export interface Stat {
-  value: string;
-  label: string;
-  labelEn?: string;
-}
-
-export const STATS: Stat[] = [
-  { value: '100+', label: '논문' },
-  { value: '100억+', label: '누적 매출' },
-  { value: '10+', label: '정부기관 표창 및 인증', labelEn: 'Awards' },
-  { value: '15+', label: '정부 R&D 프로젝트 수행', labelEn: 'Gov R&D' },
+export const STATS: CompanyFact[] = [
+  COMPANY_FACTS.papers,
+  COMPANY_FACTS.revenue,
+  COMPANY_FACTS.awardsAndCerts,
+  { ...COMPANY_FACTS.govRnd, label: '정부 R&D 프로젝트 수행' },
 ];
 
 export const QUALIFICATIONS = [

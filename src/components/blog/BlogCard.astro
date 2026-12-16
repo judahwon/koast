@@ -12,9 +12,18 @@ interface Props {
   slug: string;
   thumbnail?: string;
   index?: number;
+  headingLevel?: 'h2' | 'h3';
+  variant?: 'row' | 'card';
 }
 
-const { title, description, publishedAt, category, slug, thumbnail, index = 0 } = Astro.props;
+const { title, description, publishedAt, category, slug, thumbnail, index = 0, headingLevel = 'h2', variant = 'row' } = Astro.props;
+const Heading = headingLevel;
+const isCard = variant === 'card';
+const linkLayout = isCard ? 'gap-5' : 'gap-6 md:flex-row md:items-center md:justify-between md:gap-10 lg:gap-16';
+const titleSize = isCard ? 'text-xl lg:text-2xl' : 'sm:text-2xl lg:text-[28px] lg:leading-snug';
+const descriptionClamp = isCard ? 'line-clamp-1' : 'line-clamp-2 sm:line-clamp-3';
+const thumbnailWidth = isCard ? 'w-full' : 'w-full md:w-65 lg:w-75';
+const thumbnailRatio = isCard ? 'aspect-video' : 'aspect-3/2';
 
 // 썸네일이 없는 글끼리 구분되도록 브랜드 컬러 조합을 순서대로 돌린다.
 const PLACEHOLDER_THEMES = [
@@ -28,7 +37,7 @@ const themeGradient = PLACEHOLDER_THEMES[index % PLACEHOLDER_THEMES.length];
 <article data-post-item data-category={category} class="group">
   <a
     href={`${ SITE.base }/blog/${ slug }`}
-    class="flex flex-col-reverse gap-6 rounded-2xl transition-[color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-line-focus-ring focus-visible:ring-offset-8 focus-visible:outline-none md:flex-row md:items-center md:justify-between md:gap-10 lg:gap-16"
+    class={`flex flex-col-reverse rounded-2xl transition-[color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-line-focus-ring focus-visible:ring-offset-8 focus-visible:outline-none ${ linkLayout }`}
   >
     {/* 왼쪽 텍스트 영역 (데스크톱 약 65~68%) */}
     <div class="min-w-0 flex-1">
@@ -40,19 +49,19 @@ const themeGradient = PLACEHOLDER_THEMES[index % PLACEHOLDER_THEMES.length];
       </div>
 
       {/* 2. 게시물 제목 */}
-      <h2 class="mt-2.5 line-clamp-2 text-xl leading-snug font-bold text-content-primary transition-colors duration-200 group-hover:text-content-brand sm:mt-3 sm:text-2xl lg:text-[28px] lg:leading-snug">
+      <Heading class={`mt-2.5 line-clamp-2 text-xl leading-snug font-bold text-content-primary transition-colors duration-200 group-hover:text-content-brand sm:mt-3 ${ titleSize }`}>
         {title}
-      </h2>
+      </Heading>
 
       {/* 3. 게시물 요약문 */}
-      <p class="mt-2.5 line-clamp-2 text-base leading-relaxed text-content-secondary sm:mt-3 sm:line-clamp-3 lg:text-lg">
+      <p class={`mt-2.5 text-base leading-relaxed text-content-secondary sm:mt-3 lg:text-lg ${ descriptionClamp }`}>
         {description}
       </p>
     </div>
 
     {/* 오른쪽 썸네일 영역 (3:2 비율, 약 300x200px) */}
-    <div class="w-full shrink-0 md:w-65 lg:w-75">
-      <div class="relative aspect-3/2 w-full overflow-hidden rounded-2xl bg-surface-subtle">
+    <div class={`shrink-0 ${ thumbnailWidth }`}>
+      <div class={`relative w-full overflow-hidden rounded-2xl bg-surface-subtle ${ thumbnailRatio }`}>
         {thumbnail ? (
           <img
             src={thumbnail.startsWith('http') || thumbnail.startsWith('/') ? thumbnail : `${ SITE.base }/${ thumbnail }`}

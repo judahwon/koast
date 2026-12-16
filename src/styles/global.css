@@ -64,6 +64,7 @@
   --color-surface-danger-bold: var(--bg-danger-bold);
   --color-surface-disabled: var(--bg-disabled);
   --color-surface-brand: var(--bg-brand);
+  --color-surface-brand-on-inverse: var(--bg-brand-on-inverse);
   --color-surface-inverse-bold: var(--bg-inverse-bold);
   --color-surface-inverse-bolder: var(--bg-inverse-bolder);
 
@@ -79,11 +80,14 @@
   --color-interactive-danger: var(--bg-interactive-danger);
   --color-interactive-danger-hovered: var(--bg-interactive-danger-hovered);
   --color-interactive-danger-pressed: var(--bg-interactive-danger-pressed);
+  --color-interactive-on-inverse-hovered: var(--bg-interactive-on-inverse-hovered);
+  --color-interactive-on-inverse-pressed: var(--bg-interactive-on-inverse-pressed);
 
   --color-line-primary: var(--border-primary);
   --color-line-secondary: var(--border-secondary);
   --color-line-tertiary: var(--border-tertiary);
   --color-line-focus-ring: var(--border-focus-ring);
+  --color-line-focus-ring-on-inverse: var(--border-focus-ring-on-inverse);
   --color-line-info-subtle: var(--border-info-subtle);
   --color-line-info: var(--border-info);
   --color-line-warning-subtle: var(--border-warning-subtle);
@@ -94,6 +98,7 @@
   --color-line-danger: var(--border-danger);
   --color-line-disabled: var(--border-disabled);
   --color-line-on-inverse: var(--border-on-inverse);
+  --color-line-on-inverse-bold: var(--border-on-inverse-bold);
   --color-risk-0: var(--chart-risk-0);
   --color-risk-1: var(--chart-risk-1);
   --color-risk-2: var(--chart-risk-2);
@@ -146,6 +151,7 @@
   --bg-danger-bold: var(--color-red-700);
   --bg-disabled: var(--color-zinc-300);
   --bg-brand: var(--color-brand-primary);
+  --bg-brand-on-inverse: var(--color-brand-primary-light);
   --bg-inverse-bold: #202A33;
   --bg-inverse-bolder: var(--color-brand-navy);
 
@@ -161,11 +167,15 @@
   --bg-interactive-danger: var(--color-red-600);
   --bg-interactive-danger-hovered: var(--color-red-700);
   --bg-interactive-danger-pressed: var(--color-red-800);
+  --bg-interactive-on-inverse-hovered: color-mix(in srgb, var(--color-white) 12%, transparent);
+  --bg-interactive-on-inverse-pressed: color-mix(in srgb, var(--color-white) 20%, transparent);
 
   --border-primary: var(--color-zinc-300);
   --border-secondary: var(--color-zinc-200);
   --border-tertiary: var(--color-zinc-100);
   --border-focus-ring: var(--color-brand-primary);
+  /* brand-primary 링은 어두운 히어로 위에서 묻혀 흰색을 따로 둔다. */
+  --border-focus-ring-on-inverse: var(--color-white);
   --border-info-subtle: var(--color-blue-50);
   --border-info: var(--color-blue-600);
   --border-warning-subtle: var(--color-yellow-50);
@@ -176,6 +186,7 @@
   --border-danger: var(--color-red-600);
   --border-disabled: var(--color-zinc-300);
   --border-on-inverse: color-mix(in srgb, var(--color-white) 20%, transparent);
+  --border-on-inverse-bold: color-mix(in srgb, var(--color-white) 70%, transparent);
 
   /* 데모 지도·차트의 위험도 단계 색 (0 안전 → 4 매우 위험) */
   --chart-risk-0: var(--color-green-500);
