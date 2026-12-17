@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MeshGradient } from '@paper-design/shaders-react';
 
 interface HeroShaderProps {
@@ -36,9 +36,27 @@ export default function HeroShader({
   ],
 }: HeroShaderProps) {
   const reducedMotion = usePrefersReducedMotion();
+  const [ready, setReady] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    let framesAfterCanvas = 0;
+    // 라이브러리에 준비 완료 콜백이 없어, 캔버스가 생기고 두 프레임이 지난 뒤를 첫 프레임이 그려진 시점으로 본다.
+    const check = () => {
+      if (wrapperRef.current?.querySelector('canvas')) framesAfterCanvas += 1;
+      if (framesAfterCanvas > 2) {
+        setReady(true);
+        return;
+      }
+      rafId = requestAnimationFrame(check);
+    };
+    rafId = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
 
   return (
-    <div className={`pointer-events-none absolute inset-0 -z-20 size-full overflow-hidden ${ className }`}>
+    <div ref={wrapperRef} className={`pointer-events-none absolute inset-0 -z-20 size-full overflow-hidden transition-opacity duration-1000 ease-out motion-reduce:transition-none ${ ready ? 'opacity-100' : 'opacity-0' } ${ className }`}>
       <MeshGradient
         style={{ height: '100%', width: '100%' }}
         distortion={distortion}

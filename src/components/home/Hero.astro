@@ -6,6 +6,9 @@ import { SITE } from '@/utils/constants';
 
 <!-- 고정 헤더가 상단에서 투명하므로 배경 밴드를 헤더 아래까지 끌어올린다. -->
 <section id="hero" class="relative isolate -mt-16 flex min-h-screen flex-col justify-end overflow-hidden pt-24 pb-40 text-left lg:pb-40">
+  {/* 셰이더 스크립트를 받기 전까지 보이는 배경. 셰이더는 이 위로 서서히 나타난다. */}
+  <div class="pointer-events-none absolute inset-0 -z-30 bg-linear-to-br from-brand-primary via-brand-primary-medium to-brand-primary-light" aria-hidden="true" />
+
   {/* WebGL MeshGradient 배경 셰이더 효과 */}
   <HeroShader client:only="react" />
 
