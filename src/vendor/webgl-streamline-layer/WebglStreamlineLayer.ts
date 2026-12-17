@@ -11,7 +11,7 @@ import { Layer } from 'ol/layer';
 import type { Options } from 'ol/layer/Layer';
 import type { Extent } from 'ol/extent';
 import { transformExtent } from 'ol/proj';
-import { createProgram, createSetup, createShader, fetchAndDecodeGzipBinary, screenwiseCanvas, setTexture } from './utils';
+import { createProgram, createSetup, createShader, fetchGzipBuffer, packUvData, screenwiseCanvas, setTexture } from './utils';
 import defaultVertexShaderSource from './shaders/default.vert?raw';
 import defaultFragmentShaderSource from './shaders/default.frag?raw';
 import CanvasLayerRenderer from 'ol/renderer/canvas/Layer';
@@ -23,6 +23,12 @@ const defaultProperties = {
   url: ['3000/schism_horizontalVelX_202406050010.bin.gzip', '3000/schism_horizontalVelY_202406050010.bin.gzip'] as [string, string],
   uvData: new Uint8Array(0),
 };
+
+const FRAME_MS = 1000 / 60;
+// koast: 흐름선 개수의 기준 화면 넓이. 이보다 작은 화면은 넓이에 비례해 줄여 밀도를 같게 유지한다.
+const REFERENCE_AREA = 800 * 690;
+const SLOW_FRAME_MS = 40;
+const MIN_QUALITY = 0.25;
 
 export interface WebGLStreamlineLayerOptions extends Options<Source>{
   /**
@@ -156,6 +162,8 @@ export default class WebGLStreamlineLayer extends Layer {
   role: string = 'WebGLStreamlineLayer';
   className: string = 'WebglStreamlineLayer';
   visible: boolean = true;
+  paused: boolean = false;
+  loaded: boolean = false;
 
   setExtent(extent: Extent): void {
     this.extent = extent;
@@ -233,27 +241,55 @@ class WebGLRenderer extends CanvasLayerRenderer<WebGLStreamlineLayer> {
   previousDataResolution: [number, number] = this.layerParams.dataResolution;
   animationId: number | null = null;
   animationTime = 0;
+  lastFrameAt = 0;
+  quality = 1;
+  sampleCount = 0;
+  sampleTotal = 0;
+  warmedUp = false;
   animation: () => void = () => {
-    this.layer.changed();
-    // koast: animate 를 끄면 루프는 유지하고 시간만 멈춰 일시정지로 쓴다.
-    if (this.layerParams.animate) this.animationTime += 1;
     this.animationId = requestAnimationFrame(this.animation);
+    const now = performance.now();
+    let delta = now - this.lastFrameAt;
+    this.lastFrameAt = now;
+    // koast: 화면 밖이거나 일시정지면 다시 그리지 않는다. 원본은 보이지 않아도 매 프레임 전체를 그렸다.
+    if (this.layerParams.paused || !this.layerParams.animate) {
+      this.sampleCount = 0;
+      this.sampleTotal = 0;
+      return;
+    }
+    if (delta > 250) {
+      delta = FRAME_MS;
+      this.sampleCount = 0;
+      this.sampleTotal = 0;
+    }
+    // koast: 프레임 수가 아니라 시간으로 진행시켜 120Hz 화면이나 느린 기기에서도 속도가 같다.
+    this.animationTime += delta / FRAME_MS;
+    this.sampleTotal += delta;
+    this.sampleCount += 1;
+    if (this.sampleCount === 60) {
+      // koast: 프레임이 계속 밀리면 흐름선 개수를 줄인다. 첫 구간은 셰이더 컴파일이 섞여 제외한다.
+      if (this.warmedUp && this.sampleTotal / 60 > SLOW_FRAME_MS) this.quality = Math.max(MIN_QUALITY, this.quality * 0.7);
+      this.warmedUp = true;
+      this.sampleCount = 0;
+      this.sampleTotal = 0;
+    }
+    this.layer.changed();
   };
   fetch: () => Promise<void> = async () => {
-    const [uData, vData] = await Promise.all(this.layerParams.url.map(fetchAndDecodeGzipBinary));
-    const preprocess = (x: number) => x / 100 * 255;
-
-    const uvData = new Uint8Array((uData?.length ?? 0) * 4);
-
-    uData?.map((u: number, i: number) => {
-      uvData[i * 4] = Math.abs(preprocess(u));
-      uvData[i * 4 + 1] = Math.abs(preprocess(vData?.[i] ?? 0));
-      uvData[i * 4 + 2] = preprocess(u) >= 0 ? 2 : 0;
-      uvData[i * 4 + 3] = (preprocess(vData?.[i] ?? 0)) >= 0 ? 2 : 0;
-      return i;
-    });
-
-    this.layerParams.uvData = uvData;
+    try {
+      const [uBuffer, vBuffer] = await Promise.all(this.layerParams.url.map(fetchGzipBuffer));
+      if (uBuffer && vBuffer) this.layerParams.uvData = packUvData(uBuffer, vBuffer);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  upload: () => void = () => {
+    if (this.layerParams.uvData.length === 0) return;
+    setTexture(this.gl, this.layerParams);
+    // koast: GPU 에 올린 뒤에는 원본 36MB 를 쥐고 있을 이유가 없다.
+    this.layerParams.uvData = new Uint8Array(0);
+    this.layerParams.loaded = true;
+    this.layer.changed();
   };
 
   constructor(layer: WebGLStreamlineLayer) {
@@ -283,7 +319,8 @@ class WebGLRenderer extends CanvasLayerRenderer<WebGLStreamlineLayer> {
     this.gl.bindTexture(this.gl.TEXTURE_2D, texture);
 
     this.fetch().then(() => { // fetch data and prepare texture, then animate
-      setTexture(this.gl, this.layerParams, this.animation);
+      this.upload();
+      this.animation();
     });
   }
 
@@ -301,9 +338,7 @@ class WebGLRenderer extends CanvasLayerRenderer<WebGLStreamlineLayer> {
     const isUrlChanged = this.layerParams.url !== this.previousUrl;
 
     if (isExtentChanged || isDataResolutionChanged || isUrlChanged) { // if extent, data resolution, or url is changed, fetch the data and update the texture
-      this.fetch().then(() => {
-        setTexture(this.gl, this.layerParams, () => {});
-      });
+      this.fetch().then(this.upload);
     }
     return true;  /* Return true if preparation was successful */
   }
@@ -339,7 +374,7 @@ class WebGLRenderer extends CanvasLayerRenderer<WebGLStreamlineLayer> {
       this.gl.uniform3fv(transformXUniformLocation, transformX);
       this.gl.uniform3fv(transformYUniformLocation, transformY);
       this.gl.uniform4fv(extentUniformLocation, vectorFieldExtent);
-      this.gl.uniform1i(timeUniformLocation, this.animationTime);
+      this.gl.uniform1i(timeUniformLocation, Math.floor(this.animationTime));
       this.gl.uniform4fv(screenExtentUniformLocation, new Float64Array(screenExtent));
       this.gl.uniform1f(zoomLevelUniformLocation, frameState.viewState.zoom);
       this.gl.uniform2f(
@@ -350,7 +385,9 @@ class WebGLRenderer extends CanvasLayerRenderer<WebGLStreamlineLayer> {
       this.gl.uniform1i(isColorUniformLocation, this.layerParams.isColor ? 1 : 0);
       this.gl.uniform1i(isDebugUniformLocation, this.layerParams.debug ? 1 : 0);
       this.gl.uniform3fv(colorUniformLocation, this.layerParams.color.map((x) => x / 255));
-      this.gl.drawArrays(this.gl.TRIANGLES, 0, 500 * 10000 / Math.pow(Math.max(frameState.viewState.zoom, 6), 2) * 60);
+      const areaScale = Math.min(1, frameState.size[0] * frameState.size[1] / REFERENCE_AREA);
+      const streamCount = Math.floor(500 * 10000 / Math.pow(Math.max(frameState.viewState.zoom, 6), 2) * areaScale * this.quality);
+      this.gl.drawArrays(this.gl.TRIANGLES, 0, streamCount * 60);
       // this.gl.drawArrays(this.gl.TRIANGLES, 0, 1 * 100000 * 60);
       this.gl.clearDepth(11.0);
       // this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);

@@ -101,8 +101,8 @@ export const getMax = (arr?: Float32Array) => {
   return max;
 };
 
-export const setTexture = (gl: WebGL2RenderingContext, layerParams: WebGLStreamlineLayer, animation: () => void) => {
-  const {dataResolution, uvData, animate} = layerParams;
+export const setTexture = (gl: WebGL2RenderingContext, layerParams: WebGLStreamlineLayer) => {
+  const {dataResolution, uvData} = layerParams;
 
   // fill texture with width x height pixels
   const level = 0;
@@ -116,10 +116,31 @@ export const setTexture = (gl: WebGL2RenderingContext, layerParams: WebGLStreaml
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, alignment);
   gl.texImage2D(gl.TEXTURE_2D, level, internalFormat, width, height, border, format, type, uvData);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+};
 
-  if (animate) {
-    animation();
+export const fetchGzipBuffer = async (url: string): Promise<ArrayBuffer | undefined> => {
+  const stream = (await fetch(url)).body?.pipeThrough(new DecompressionStream('gzip'));
+  return stream ? await new Response(stream).arrayBuffer() : undefined;
+};
+
+// koast: 원본은 3000x3000 격자를 Float32Array 로 여러 번 복사해 메모리를 300MB 가까이 썼다. 버퍼에서 바로 텍스처 바이트로 옮긴다.
+export const packUvData = (uBuffer: ArrayBuffer, vBuffer: ArrayBuffer): Uint8Array => {
+  const uView = new DataView(uBuffer);
+  const vView = new DataView(vBuffer);
+  const length = Math.floor(uBuffer.byteLength / 4);
+  const uvData = new Uint8Array(length * 4);
+  const scale = (value: number) => Math.fround(value * 255 / 15) / 100 * 255;
+
+  for (let i = 0; i < length; i++) {
+    const u = scale(uView.getFloat32(i * 4, false));
+    const v = i * 4 + 4 <= vBuffer.byteLength ? scale(vView.getFloat32(i * 4, false)) : 0;
+    uvData[i * 4] = Math.abs(u);
+    uvData[i * 4 + 1] = Math.abs(v);
+    uvData[i * 4 + 2] = u >= 0 ? 2 : 0;
+    uvData[i * 4 + 3] = v >= 0 ? 2 : 0;
   }
+
+  return uvData;
 };
 
 

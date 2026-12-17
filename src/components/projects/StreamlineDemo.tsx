@@ -66,6 +66,7 @@ export default function StreamlineDemo({ base, fill = false, defaultColored = fa
 
     const map = new OlMap({
       target,
+      pixelRatio: Math.min(window.devicePixelRatio, 2),
       layers: [coastline, streamline],
       controls: [],
       interactions: defaultInteractions({ mouseWheelZoom: false }),
@@ -89,10 +90,15 @@ export default function StreamlineDemo({ base, fill = false, defaultColored = fa
       setPlaying(false);
     }
 
-    // 레이어가 로드 완료 이벤트를 주지 않아 uvData 가 채워지는 시점을 직접 확인한다.
+    const visibility = new IntersectionObserver(([entry]) => {
+      streamline.paused = !entry?.isIntersecting;
+    });
+    visibility.observe(target);
+
+    // 레이어가 로드 완료 이벤트를 주지 않아 loaded 가 켜지는 시점을 직접 확인한다.
     const startedAt = performance.now();
     const poll = window.setInterval(() => {
-      if (streamline.uvData.length > 0) {
+      if (streamline.loaded) {
         setStatus('ready');
         window.clearInterval(poll);
       } else if (performance.now() - startedAt > 30000) {
@@ -103,6 +109,7 @@ export default function StreamlineDemo({ base, fill = false, defaultColored = fa
 
     return () => {
       window.clearInterval(poll);
+      visibility.disconnect();
       unbindZoom();
       streamline.dispose();
       map.setTarget(undefined);
@@ -120,7 +127,10 @@ export default function StreamlineDemo({ base, fill = false, defaultColored = fa
 
   const toggleColor = () => {
     const next = !colored;
-    if (layerRef.current) layerRef.current.isColor = next;
+    if (layerRef.current) {
+      layerRef.current.isColor = next;
+      layerRef.current.changed();
+    }
     setColored(next);
   };
 
