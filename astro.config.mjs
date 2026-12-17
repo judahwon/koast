@@ -11,7 +11,7 @@ export default defineConfig({
   site: 'https://judahwon.github.io',
   base,
   output: 'static',
-  server: { port: 3369 },
+  server: { port: 3369, host: true },
   integrations: [react(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
