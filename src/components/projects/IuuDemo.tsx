@@ -14,6 +14,7 @@ import { bindShiftWheelZoom, MapControls } from './mapZoom';
 
 interface Props {
   base: string;
+  compact?: boolean;
 }
 
 type Eq = 'ok' | 'warn' | 'down' | 'unknown';
@@ -202,7 +203,7 @@ function EqRow({ label, state, note }: { label: string; state: Eq; note?: string
   );
 }
 
-export default function IuuDemo({ base }: Props) {
+export default function IuuDemo({ base, compact = false }: Props) {
   const targetRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<OlMap | null>(null);
   const sourcesRef = useRef<{ vessels: VectorSource; track: VectorSource; rfmo: VectorLayer } | null>(null);
@@ -330,7 +331,7 @@ export default function IuuDemo({ base }: Props) {
   const hwState = worst([selected.edge, selected.blackbox, selected.nas, worst(selected.cams)]);
 
   return (
-    <div className={'overflow-hidden rounded-2xl bg-surface-inverse-bolder text-content-on-inverse'}>
+    <div className={`overflow-hidden rounded-2xl bg-surface-inverse-bolder text-content-on-inverse ${ compact ? 'absolute inset-0 flex flex-col' : '' }`}>
       <div className={'flex flex-wrap items-center gap-3 border-b border-line-on-inverse px-4 py-3'}>
         <p className={'text-sm font-semibold'}>{`원양어선 전자 모니터링 선단 ${ vessels.length }척 (가상)`}</p>
         <ul className={'flex flex-wrap gap-3 text-xs text-content-on-inverse-secondary'}>
@@ -348,8 +349,8 @@ export default function IuuDemo({ base }: Props) {
         </div>
       </div>
 
-      <div className={'grid lg:grid-cols-[1fr_22rem]'}>
-        <div className={'relative h-104 lg:h-160'}>
+      <div className={compact ? 'flex min-h-0 flex-1' : 'grid lg:grid-cols-[1fr_22rem]'}>
+        <div className={`relative ${ compact ? 'flex-1' : 'h-104 lg:h-160' }`}>
           <div ref={targetRef} className={'absolute inset-0'} role={'application'} aria-label={'원양어선 위치와 장비 상태 지도. 삼각형을 누르면 선박 정보와 지난 24시간 항적이 나옵니다.'} />
 
           <div className={'absolute top-4 left-4 flex flex-col items-start gap-2'}>
@@ -357,7 +358,7 @@ export default function IuuDemo({ base }: Props) {
               {showRfmo ? 'RFMO 협약수역 표시 중' : 'RFMO 협약수역 숨김'}
             </button>
             {showRfmo && (
-              <ul className={'grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg border border-line-on-inverse bg-surface-inverse-bold/80 px-3 py-2 text-[11px] backdrop-blur-sm'} aria-label={'RFMO 협약수역 범례'}>
+              <ul className={`grid-cols-2 gap-x-3 gap-y-1 rounded-lg border border-line-on-inverse bg-surface-inverse-bold/80 px-3 py-2 text-[11px] backdrop-blur-sm ${ compact ? 'hidden sm:grid' : 'grid' }`} aria-label={'RFMO 협약수역 범례'}>
                 {RFMO_ZONES.map(({ name, token }) => (
                   <li key={name} className={`flex items-center gap-1.5 transition-colors ${ zones.includes(name) ? 'font-semibold text-content-on-inverse' : 'text-content-on-inverse-secondary' }`}>
                     <span className={'size-2.5 rounded-sm border'} style={{ backgroundColor: `color-mix(in srgb, var(${ token }) 35%, transparent)`, borderColor: `var(${ token })` }} aria-hidden={true} />
@@ -368,10 +369,18 @@ export default function IuuDemo({ base }: Props) {
             )}
           </div>
 
+          {compact && (
+            <p className={'absolute bottom-4 left-4 flex max-w-[calc(100%-6rem)] items-center gap-2 rounded-lg border border-line-on-inverse bg-surface-inverse-bold/80 px-3 py-2 text-xs backdrop-blur-sm'} aria-live={'polite'}>
+              <span className={`size-2 shrink-0 rounded-full ${ OVERALL[selected.status].dot }`} aria-hidden={true} />
+              <span className={'font-semibold'}>{selected.name}</span>
+              <span className={'hidden truncate text-content-on-inverse-secondary sm:inline'}>{`${ OVERALL[selected.status].label } · ${ selected.op } · ${ selected.area }`}</span>
+            </p>
+          )}
+
           <MapControls mapRef={mapRef} onReset={() => fitAll(400)} className={'absolute right-4 bottom-4'} />
         </div>
 
-        <aside className={'border-t border-line-on-inverse lg:border-t-0 lg:border-l'}>
+        <aside className={`border-t border-line-on-inverse lg:border-t-0 lg:border-l ${ compact ? 'hidden' : '' }`}>
           <div className={'space-y-4 p-5 text-sm'} aria-live={'polite'}>
             <div className={'flex items-start justify-between gap-3'}>
               <div>

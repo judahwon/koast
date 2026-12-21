@@ -10,6 +10,7 @@ import demoAquaFarm from '@/assets/images/demo/demo-aqua-farm.webp';
 import demoNimsImod from '@/assets/images/demo/demo-nims-imod.webp';
 import demoMarinePollution from '@/assets/images/demo/demo-marine-pollution.webp';
 import demoForestFireFuel from '@/assets/images/demo/demo-forest-fire-fuel.webp';
+import demoKoastUi from '@/assets/images/demo/demo-koast-ui.webp';
 
 export interface ProjectFeature {
   title: string;
@@ -163,7 +164,7 @@ export const PROJECTS: Project[] = [
     id: 'iuu-em',
     category: '전자 모니터링 · 원양어업',
     areas: ['ai', 'control'],
-    title: '원양어선 전자 모니터링 시스템 K-EM',
+    title: 'K-EM · 원양어선 전자 모니터링 시스템',
     summary: '바다 위 **엣지 컴퓨터**가 조업 영상을 AI 로 1차 분석하고, 육상의 **데이터 리뷰 센터(DRC)**가 이를 검증해 항차 보고서와 국제 보고 자료로 만드는 원양어선 전자 모니터링 시스템입니다.',
     period: '2025.07 – 진행 중',
     type: '연구개발 과제 · 원양어업 관리',
@@ -690,6 +691,7 @@ export const PROJECTS: Project[] = [
     period: '2025.04 – 2026.09',
     type: '자체 개발 · 사내 디자인 시스템',
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Storybook', 'Figma'],
+    thumbnail: demoKoastUi,
     stats: [
       { value: '29종', label: 'React 컴포넌트' },
     ],
