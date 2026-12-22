@@ -1,65 +1,60 @@
 ---
 import SectionHeading from '@/components/common/SectionHeading.astro';
 import SectionSplit from '@/components/common/SectionSplit.astro';
-import Icon from '@/components/common/Icon.astro';
-import { TIMELINE } from '@/data/company';
+import Placeholder from '@/components/common/Placeholder.astro';
+import { ERAS, TIMELINE } from '@/data/company';
+import { PROJECTS } from '@/data/projects';
+import { SITE } from '@/utils/constants';
 
-const RECENT_COUNT = 3;
-const recent = TIMELINE.slice(0, RECENT_COUNT);
-const older = TIMELINE.slice(RECENT_COUNT);
-const olderRange = older.length > 0 ? `${ older[older.length - 1].year }~${ older[0].year }년` : '';
-
-const itemClass = 'relative grid gap-2 border-l border-line-secondary pb-10 pl-8 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-6';
+const eras = ERAS.map((era) => ({
+  ...era,
+  period: `${ era.from } – ${ era.to ?? '현재' }`,
+  events: TIMELINE.filter((item) => Number(item.year) >= era.from && Number(item.year) <= (era.to ?? Infinity)).flatMap((item) => item.events.map((event) => ({ year: item.year, event }))).reverse(),
+  projects: PROJECTS.filter((project) => era.projectIds.includes(project.id)),
+}));
 ---
 
 <SectionSplit label="History">
-  <SectionHeading class="reveal" title="인증·등록과 표창을 차례로 쌓아 왔습니다" subtitle="2010년 설립 이후 관측·예측·시각화 전 영역으로 기술 범위를 넓혀 왔습니다." />
+  <SectionHeading class="reveal" title="네 시기를 거치며 다루는 영역을 넓혀 왔습니다" subtitle="2010년 설립 이후 관측·예측·시각화에서 AI 기반 서비스까지 이어 왔습니다." />
 
-  <div class="reveal mt-12 lg:mt-16">
-    <ol>
-      {
-        recent.map((item) => (
-          <li class={itemClass}>
-            <span class="absolute top-2.5 -left-1 size-2 rounded-full bg-surface-brand" />
-            <p class="text-lg leading-7 font-bold text-content-interactive-primary">{item.year}</p>
-            <ul class="space-y-1.5">
-              {item.events.map((event) => (
-                <li class="text-base leading-7 text-content-secondary">{event}</li>
-              ))}
-            </ul>
-          </li>
-        ))
-      }
-    </ol>
-
+  <ol class="reveal mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:mt-16 xl:grid-cols-4">
     {
-      older.length > 0 && (
-        <details class="group">
-          <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-line-primary px-5 py-2.5 text-sm font-semibold text-content-primary transition-colors hover:bg-interactive-secondary-hovered focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring [&::-webkit-details-marker]:hidden">
-            <span>이전 연혁 {older.length}개 연도</span>
-            <span class="font-normal text-content-tertiary">{olderRange}</span>
-            <span class="group-open:hidden">펼치기</span>
-            <span class="hidden group-open:inline">접기</span>
-            <Icon name="ChevronDown" class="size-4 transition-transform group-open:rotate-180" strokeWidth={2} />
-          </summary>
+      eras.map((era, index) => (
+        <li class="relative flex flex-col border-t-2 border-line-info pt-6">
+          <span class="absolute -top-1.5 left-0 size-2.5 rounded-full bg-surface-brand" aria-hidden="true" />
+          <p class="text-sm font-semibold text-content-tertiary tabular-nums">{String(index + 1).padStart(2, '0')}</p>
+          <p class="mt-1 text-2xl font-bold tracking-tight text-content-interactive-primary tabular-nums">{era.period}</p>
+          <h3 class="mt-2 text-xl font-bold text-content-primary">{era.title}</h3>
 
-          <ol class="mt-10">
-            {
-              older.map((item) => (
-                <li class={`${ itemClass } last:pb-0`}>
-                  <span class="absolute top-2.5 -left-1 size-2 rounded-full bg-surface-brand" />
-                  <p class="text-lg leading-7 font-bold text-content-interactive-primary">{item.year}</p>
-                  <ul class="space-y-1.5">
-                    {item.events.map((event) => (
-                      <li class="text-base leading-7 text-content-secondary">{event}</li>
-                    ))}
-                  </ul>
-                </li>
-              ))
-            }
-          </ol>
-        </details>
-      )
+          {era.events.length > 0
+            ? (
+              <ul class="mt-5 space-y-2">
+                {era.events.map((item) => (
+                  <li class="flex gap-3 text-sm leading-6 text-content-secondary">
+                    <span class="shrink-0 font-semibold text-content-tertiary tabular-nums">{item.year}</span>
+                    {item.event}
+                  </li>
+                ))}
+              </ul>
+            )
+            : <Placeholder label="이 시기의 주요 연혁" class="mt-5 min-h-28" />}
+
+          <p class="mt-6 pt-2 text-sm font-semibold text-content-primary">대표 프로젝트</p>
+          {era.projects.length > 0
+            ? (
+              <ul class="mt-3 space-y-2">
+                {era.projects.map((project) => (
+                  <li>
+                    <a href={`${ SITE.base }/projects/${ project.id }`} class="block rounded-lg bg-surface-card px-3 py-2 text-sm font-semibold text-content-interactive-primary hover:bg-interactive-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring">
+                      {project.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+            : <Placeholder label="이 시기의 대표 프로젝트" class="mt-3 min-h-24" />}
+        </li>
+      ))
     }
-  </div>
+  </ol>
 </SectionSplit>

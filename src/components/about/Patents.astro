@@ -1,0 +1,54 @@
+---
+import SectionHeading from '@/components/common/SectionHeading.astro';
+import SectionSplit from '@/components/common/SectionSplit.astro';
+import Placeholder from '@/components/common/Placeholder.astro';
+import { DOMAINS } from '@/data/domains';
+import { PATENTS, PATENT_PLACEHOLDER_COUNT, PATENT_STATS } from '@/data/patents';
+import { PROJECTS } from '@/data/projects';
+import { SITE } from '@/utils/constants';
+
+const patents = PATENTS.map((patent) => ({
+  ...patent,
+  domainTitle: DOMAINS.find((domain) => domain.id === patent.domain)?.title ?? '',
+  project: PROJECTS.find((project) => project.id === patent.projectId),
+}));
+const placeholders = Array.from({ length: patents.length > 0 ? 0 : PATENT_PLACEHOLDER_COUNT }, (_, index) => index + 1);
+---
+
+<SectionSplit label="Patents" id="patents">
+  <SectionHeading class="reveal" title="직접 개발해 등록한 특허 기술" subtitle="특허를 누르면 어떤 기술이고 어느 프로젝트에 쓰였는지 볼 수 있습니다." />
+
+  <div class="reveal mt-12 grid gap-4 sm:grid-cols-3 lg:mt-16">
+    {PATENT_STATS.map((stat) => (
+      <Placeholder label={stat} class="min-h-24" />
+    ))}
+  </div>
+
+  <ul class="reveal mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {patents.map((patent) => (
+      <li>
+        <details class="group rounded-2xl border border-line-secondary bg-surface-primary open:border-line-info">
+          <summary class="flex min-h-40 cursor-pointer list-none flex-col rounded-2xl p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus-ring [&::-webkit-details-marker]:hidden">
+            <span class="flex items-center justify-between text-sm font-semibold">
+              <span class="rounded-full bg-surface-card px-3 py-1 text-content-interactive-primary">{patent.domainTitle}</span>
+              <span class="text-content-tertiary tabular-nums">{patent.year}</span>
+            </span>
+            <span class="mt-4 text-lg leading-snug font-bold text-content-primary">{patent.title}</span>
+            <span class="mt-auto pt-4 text-sm font-semibold text-content-interactive-primary group-open:hidden">내용 보기</span>
+          </summary>
+          <div class="border-t border-line-secondary p-6">
+            <p class="text-base leading-relaxed text-content-secondary">{patent.summary}</p>
+            {patent.project && (
+              <a href={`${ SITE.base }/projects/${ patent.project.id }`} class="mt-4 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-content-interactive-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-focus-ring">
+                적용 프로젝트 · {patent.project.title} <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </div>
+        </details>
+      </li>
+    ))}
+    {placeholders.map((order) => (
+      <li><Placeholder label={`주요 특허 ${ order } (특허명 · 등록 연도 · 분야 · 적용 프로젝트)`} class="min-h-40" /></li>
+    ))}
+  </ul>
+</SectionSplit>

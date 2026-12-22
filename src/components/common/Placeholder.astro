@@ -1,0 +1,14 @@
+---
+interface Props {
+  label: string;
+  tone?: 'light' | 'inverse';
+  class?: string;
+}
+
+const { label, tone = 'light', class: className = '' } = Astro.props;
+const toneClass = tone === 'inverse' ? 'border-line-on-inverse-bold text-content-on-inverse-tertiary' : 'border-line-primary text-content-tertiary';
+---
+
+<div data-placeholder class={`flex min-h-16 items-center justify-center rounded-xl border border-dashed p-4 text-center text-sm font-medium ${ toneClass } ${ className }`}>
+  {label}
+</div>

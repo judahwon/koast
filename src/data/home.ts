@@ -2,9 +2,6 @@ import type { ImageMetadata } from 'astro';
 
 import { COMPANY_FACTS, type CompanyFact } from '@/data/company';
 
-import imageAi from '@/assets/images/home/image-ai.webp';
-import imageBigData from '@/assets/images/home/image-bigdata.webp';
-import imageGis from '@/assets/images/home/image-gis.webp';
 import partnerKma from '@/assets/images/home/partner-01-kma.png';
 import partnerMof from '@/assets/images/home/partner-02-mof.png';
 import partnerAmo from '@/assets/images/home/partner-03-amo.png';
@@ -38,44 +35,24 @@ export const PARTNERS: Partner[] = [
   { name: '해양경찰청', logo: partnerKcg },
 ];
 
-export interface BusinessArea {
-  id: 'ai' | 'bigdata' | 'gis';
-  label: string;
+// 로고 없이 이름만 있는 칸은 점선 상자로 표시된다.
+export const PARTNER_PLACEHOLDERS = {
+  clients: ['수행 기관 6', '수행 기관 7', '수행 기관 8', '수행 기관 9', '수행 기관 10'],
+  research: ['R&D 협력 기관 1', 'R&D 협력 기관 2', 'R&D 협력 기관 3', 'R&D 협력 기관 4', 'R&D 협력 기관 5'],
+};
+
+export interface WorkStep {
   title: string;
-  backTitle: string;
+  owner: '사람' | 'AI';
   description: string;
-  illustration: ImageMetadata;
-  href: string;
 }
 
-export const BUSINESS_AREAS: BusinessArea[] = [
-  {
-    id: 'ai',
-    label: '현장 영상 분석',
-    title: 'AI',
-    backTitle: '현장에서 먼저 분석하는 엣지 AI',
-    description: '통신이 느린 선박과 관측 현장에서 엣지 컴퓨터가 영상을 먼저 분석해 필요한 장면만 골라내고, 육상에서 더 큰 모델로 다시 검증합니다.',
-    illustration: imageAi,
-    href: '/projects/iuu-em',
-  },
-  {
-    id: 'bigdata',
-    label: '대용량 관측',
-    title: 'Data Platform',
-    backTitle: '24시간 무중단 데이터 품질관리',
-    description: '전국 관측망에서 수집되는 대용량 시계열 자료를 실시간으로 표준화하고 자동 품질관리(QC)를 수행합니다.',
-    illustration: imageBigData,
-    href: '/projects?area=observation',
-  },
-  {
-    id: 'gis',
-    label: '3D 공간정보',
-    title: 'Digital Twin',
-    backTitle: '웹 기반 3D 디지털트윈 가시화',
-    description: '조석·조류·유류확산 등 복합 해양 수치 모델 결과를 3D 공간 위에 직관적으로 표출하여 입체 관제 환경을 제공합니다.',
-    illustration: imageGis,
-    href: '/projects?area=visualization',
-  },
+export const WORK_STEPS: WorkStep[] = [
+  { title: '현장 요구 파악', owner: '사람', description: '고객을 직접 만나 업무 흐름과 필요한 결과를 정리합니다.' },
+  { title: 'AI 로 빠르게 제작', owner: 'AI', description: '정리한 요구를 바탕으로 화면과 기능의 초안을 만듭니다.' },
+  { title: '도메인 전문가 검증', owner: '사람', description: '해양·기상 지식으로 결과가 맞는지, 현장에서 쓸 수 있는지 확인합니다.' },
+  { title: '다시 만들고 다듬기', owner: 'AI', description: '검증에서 나온 문제를 반영해 다시 만들고, 통과할 때까지 반복합니다.' },
+  { title: '납품과 운영', owner: '사람', description: '설치와 운영, 유지보수까지 책임지고 맡습니다.' },
 ];
 
 export interface SolutionFeature {
@@ -94,6 +71,28 @@ export interface Solution {
 }
 
 export const HOME_SOLUTIONS: Solution[] = [
+  {
+    id: 'iuu-em',
+    code: 'K-EM',
+    shortName: 'K-EM',
+    title: ['원양어선', '전자 모니터링 시스템'],
+    photo: demoIuuEm,
+    features: [
+      {
+        title: '엣지 AI 조업 분석',
+        description: '갑판 카메라 영상에서 선원 얼굴을 가린 채 녹화하고, 투승·양승 구간을 스스로 판단해 기록합니다.',
+      },
+      {
+        title: '교차검증과 옵서버 리뷰',
+        description: '신고 어획과 AI 집계의 오차가 큰 항차부터 고르고, 옵서버가 엇갈린 장면만 판정합니다.',
+      },
+      {
+        title: '보고서 자동 생성',
+        description: '확정된 데이터로 항차 보고서와 RFMO 보고서를 정해진 양식에 맞춰 자동으로 만듭니다.',
+      },
+    ],
+    href: '/products/k-em',
+  },
   {
     id: 'marine-weather',
     code: 'Marine Weather Portal',
@@ -159,28 +158,6 @@ export const HOME_SOLUTIONS: Solution[] = [
       },
     ],
     href: '/projects/ocean-digital-twin',
-  },
-  {
-    id: 'iuu-em',
-    code: 'K-EM',
-    shortName: 'K-EM',
-    title: ['원양어선', '전자 모니터링 시스템'],
-    photo: demoIuuEm,
-    features: [
-      {
-        title: '엣지 AI 조업 분석',
-        description: '갑판 카메라 영상에서 선원 얼굴을 가린 채 녹화하고, 투승·양승 구간을 스스로 판단해 기록합니다.',
-      },
-      {
-        title: '교차검증과 옵서버 리뷰',
-        description: '신고 어획과 AI 집계의 오차가 큰 항차부터 고르고, 옵서버가 엇갈린 장면만 판정합니다.',
-      },
-      {
-        title: '보고서 자동 생성',
-        description: '확정된 데이터로 항차 보고서와 RFMO 보고서를 정해진 양식에 맞춰 자동으로 만듭니다.',
-      },
-    ],
-    href: '/projects/iuu-em',
   },
 ];
 

@@ -53,6 +53,21 @@ export const TIMELINE = [
   { year: '2010', events: ['회사 설립'] },
 ];
 
+export interface Era {
+  from: number;
+  // 비어 있으면 진행 중인 시기다.
+  to?: number;
+  title: string;
+  projectIds: string[];
+}
+
+export const ERAS: Era[] = [
+  { from: 2010, to: 2014, title: '설립과 사업 기반', projectIds: [] },
+  { from: 2015, to: 2019, title: '인증과 사업 영역 확대', projectIds: [] },
+  { from: 2020, to: 2022, title: '공공 R&D 본격화', projectIds: ['aisar', 'marine-pollution', 'marine-weather'] },
+  { from: 2023, title: 'AI 기반 서비스와 제품화', projectIds: ['iuu-em', 'narae-weather', 'nims-imod', 'aqua-farm'] },
+];
+
 export const CERTIFICATIONS = [
   '기상사업자',
   '소프트웨어사업자',

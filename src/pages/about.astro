@@ -5,14 +5,16 @@ import SlotNumber from '@/components/common/SlotNumber.astro';
 import SectionHeading from '@/components/common/SectionHeading.astro';
 import SectionSplit from '@/components/common/SectionSplit.astro';
 import VisionMission from '@/components/about/VisionMission.astro';
+import Experience from '@/components/about/Experience.astro';
 import Timeline from '@/components/about/Timeline.astro';
+import Patents from '@/components/about/Patents.astro';
 import Certifications from '@/components/about/Certifications.astro';
 import { ABOUT_NEXT_STEPS, HIGHLIGHTS } from '@/data/company';
 import { SITE } from '@/utils/constants';
 import heroAbout from '@/assets/images/home/image_cloud.webp';
 ---
 
-<PageLayout title="회사소개" description="한국해양기상기술의 비전, 미션, 연혁, 인증을 소개합니다.">
+<PageLayout title="회사소개" description="한국해양기상기술의 비전, 분야별 경험, 연혁, 특허, 인증을 소개합니다.">
   <PageHero image={heroAbout} position="center">
     해양·기상 데이터를<br class="hidden sm:inline" /> 의사결정으로 연결합니다
     <div slot="after" class="page-container mt-16 lg:mt-24">
@@ -30,7 +32,9 @@ import heroAbout from '@/assets/images/home/image_cloud.webp';
   </PageHero>
 
   <VisionMission />
+  <Experience />
   <Timeline />
+  <Patents />
   <Certifications />
 
   <SectionSplit label="Next Steps" tone="inverse">

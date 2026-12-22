@@ -1,0 +1,137 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeading from '@/components/common/SectionHeading.astro';
+import Button from '@/components/common/Button.astro';
+import Card from '@/components/common/Card.astro';
+import Placeholder from '@/components/common/Placeholder.astro';
+import EmInquiryForm from '@/components/products/EmInquiryForm.tsx';
+import { K_EM, K_EM_COMPARISON, K_EM_NEEDS, K_EM_PROCESS, K_EM_TIERS } from '@/data/products';
+import { SITE } from '@/utils/constants';
+---
+
+<PageLayout title={`${ K_EM.name } · ${ K_EM.title }`} description={K_EM.summary}>
+  <section class="bg-surface-primary">
+    <div class="page-container grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
+      <div class="reveal lg:col-span-6">
+        <p class="text-sm font-bold tracking-wide text-content-brand">{K_EM.name}</p>
+        <h1 class="mt-3 text-4xl leading-tight font-bold tracking-tight text-balance text-content-primary sm:text-5xl lg:text-6xl">{K_EM.title}</h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-content-secondary">{K_EM.summary}</p>
+        <div class="mt-10 flex flex-wrap items-center gap-3">
+          <Button href="#inquiry" variant="primary" shape="pill" size="lg">구성 문의하기</Button>
+          <Button href={`${ SITE.base }${ K_EM.projectHref }`} variant="outline" shape="pill" size="lg">연구개발 과제 보기</Button>
+        </div>
+      </div>
+      <div class="reveal lg:col-span-6">
+        <Placeholder label="제품 사진 (엣지 컴퓨터와 갑판 카메라 설치 모습)" class="h-full min-h-72" />
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface-subtle py-20 lg:py-28">
+    <div class="page-container">
+      <SectionHeading class="reveal" eyebrow="Why EM" title="선사가 EM 을 도입하는 이유" />
+      <ul class="mt-12 grid gap-6 md:grid-cols-3 lg:mt-16">
+        {K_EM_NEEDS.map((need) => (
+          <li class="reveal rounded-2xl bg-surface-primary p-8">
+            <h3 class="text-xl font-bold text-content-primary">{need.title}</h3>
+            <p class="mt-3 text-base leading-relaxed text-content-secondary">{need.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-surface-primary py-20 lg:py-28">
+    <div class="page-container">
+      <SectionHeading class="reveal" eyebrow="Products" title="필요한 만큼 고르는 두 가지 구성" />
+      <ul class="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-2">
+        {K_EM_TIERS.map((tier) => (
+          <li class="reveal flex flex-col rounded-3xl border border-line-secondary bg-surface-card p-8 lg:p-10">
+            <h3 class="text-3xl font-bold tracking-tight text-content-primary">{tier.name}</h3>
+            <p class="mt-3 text-base leading-relaxed text-content-secondary">{tier.summary}</p>
+            <ul class="mt-8 space-y-3">
+              {tier.features.map((feature) => (
+                <li class="flex items-start gap-3 text-base text-content-primary">
+                  <span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-surface-brand" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <div class="mt-auto grid gap-3 pt-10 sm:grid-cols-2">
+              <Placeholder label="하드웨어 구성 (카메라 대수, 엣지 컴퓨터 사양)" />
+              <Placeholder label="저장 기간 옵션과 용량" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-surface-subtle py-20 lg:py-28">
+    <div class="page-container">
+      <SectionHeading class="reveal" eyebrow="Comparison" title="해외 제품과 무엇이 다른가" />
+      <div class="reveal mt-12 overflow-x-auto lg:mt-16">
+        <table class="w-full min-w-160 border-collapse text-left">
+          <thead>
+            <tr class="border-b border-line-primary">
+              <th scope="col" class="w-1/4 py-4 pr-6 text-sm font-semibold text-content-tertiary">항목</th>
+              {K_EM_COMPARISON.columns.map((column, index) => (
+                <th scope="col" class={`px-6 py-4 text-base font-bold ${ index === 1 ? 'bg-surface-primary text-content-interactive-primary' : 'text-content-secondary' }`}>{column}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {K_EM_COMPARISON.rows.map((row) => (
+              <tr class="border-b border-line-secondary">
+                <th scope="row" class="py-5 pr-6 text-base font-semibold text-content-primary">{row.label}</th>
+                {row.values.map((value, index) => (
+                  <td class={`px-6 py-5 text-base ${ index === 1 ? 'bg-surface-primary font-semibold text-content-primary' : 'text-content-secondary' }`}>
+                    {value || <Placeholder label="비교 내용" class="min-h-12 p-2" />}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface-primary py-20 lg:py-28">
+    <div class="page-container">
+      <SectionHeading class="reveal" eyebrow="Process" title="상담부터 유지보수까지" />
+      <ol class="mt-12 grid gap-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-5">
+        {K_EM_PROCESS.map((step, index) => (
+          <li class="reveal border-t border-line-primary pt-5">
+            <p class="text-sm font-semibold text-content-interactive-primary tabular-nums">{String(index + 1).padStart(2, '0')}</p>
+            <h3 class="mt-2 text-xl font-bold text-content-primary">{step}</h3>
+            <Placeholder label="단계 설명과 소요 기간" class="mt-4 min-h-24" />
+          </li>
+        ))}
+      </ol>
+      <div class="reveal mt-12 grid gap-6 md:grid-cols-3">
+        <Placeholder label="AS 정책 (보증 기간, 해외 항구 출장 지원)" class="min-h-32" />
+        <Placeholder label="소프트웨어 업그레이드 정책" class="min-h-32" />
+        <Placeholder label="브로셔 내려받기 (PDF)" class="min-h-32" />
+      </div>
+    </div>
+  </section>
+
+  <section id="inquiry" class="scroll-mt-16 bg-surface-subtle py-20 lg:py-28">
+    <div class="page-container">
+      <SectionHeading class="reveal" eyebrow="Inquiry" title="필요한 구성을 골라 보내 주세요" subtitle="고르신 내용을 담당자가 확인한 뒤 견적과 일정을 안내드립니다." />
+      <div class="reveal mt-14 grid gap-10 lg:grid-cols-3 lg:gap-12">
+        <div class="lg:col-span-2">
+          <EmInquiryForm client:visible />
+        </div>
+        <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <Card variant="outline" padding="lg">
+            <h3 class="text-lg font-bold text-content-primary">담당자에게 바로 연락</h3>
+            <Placeholder label="영업 담당자 이름, 전화, 이메일" class="mt-5 min-h-28" />
+          </Card>
+          <Placeholder label="도입 사례 (설치 선사, 선박 수)" class="min-h-32" />
+        </aside>
+      </div>
+    </div>
+  </section>
+</PageLayout>

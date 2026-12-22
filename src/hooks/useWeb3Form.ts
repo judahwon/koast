@@ -8,11 +8,11 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
 interface Options {
-  fileField: string;
+  fileField?: string;
   allowedExtension?: string;
 }
 
-export function useWeb3Form({ fileField, allowedExtension }: Options) {
+export function useWeb3Form({ fileField, allowedExtension }: Options = {}) {
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -35,7 +35,7 @@ export function useWeb3Form({ fileField, allowedExtension }: Options) {
     const form = e.currentTarget;
     const formData = new FormData(form);
 
-    const fileError = validateFile(formData.get(fileField));
+    const fileError = fileField ? validateFile(formData.get(fileField)) : null;
     if (fileError) {
       fail(fileError);
       return;

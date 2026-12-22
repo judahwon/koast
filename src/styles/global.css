@@ -329,28 +329,6 @@ body {
   }
 }
 
-/* 파트너 로고 마퀴. 배열을 2회 반복해 -50% 지점에서 seamless 하게 이어진다. */
-@keyframes marquee-x {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  animation: marquee-x 40s linear infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-}
-
 /* @tailwindcss/typography 가 설치돼 있지 않아 마크다운 본문 스타일을 여기서 직접 정의한다.
    블로그 본문과 채용 공고 두 곳이 같은 규칙을 쓰므로 컴포넌트가 아니라 여기에 둔다. */
 .post-body {
